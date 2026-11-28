@@ -28,6 +28,8 @@ targets:
         com.apple.developer.icloud-services:
           - CloudKit
         aps-environment: development
+        com.apple.security.application-groups:
+          - group.app.gumption.Gumption
     info:
       path: Gumption/Resources/Info.plist
       properties:
