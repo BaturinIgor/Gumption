@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: Kom igång med ADHD",
+  "subtitle": "Fokustimer & AI-kompis",
+  "keywords": "prokrastinering,skjuta upp,fokus,koncentration,timer,att göra,planerare,pomodoro,body doubling,add",
+  "promotional_text": "Fastnat på något? Tryck på Starta. Gumption delar upp det i steg på 2 minuter och sitter med dig medan du gör det första. Inga streaks, ingen skuld.",
+  "description": "Gumption hjälper dig att börja. Inte planera, inte organisera: börja.\n\nOm du har ADHD känner du igen känslan: uppgiften är enkel, men att börja känns omöjligt. Gumption är byggd för just det ögonblicket.\n\nKOM IGÅNG MED TVÅ TRYCK\nSkriv eller säg vad det gäller. Tryck på Starta. En lugn timer och en kompis finns direkt vid din sida.\n\nSTOR UPPGIFT? NU PYTTELITEN\nAI delar upp vilken uppgift som helst i små, konkreta steg. Det första tar alltid bara en minut eller två. Fortfarande för stort? Tryck på ”Mindre steg”.\n\nEN KOMPIS BREDVID DIG\nSom body doubling, fast i fickan. Kompisen säger hej när du börjar, stämmer av halvvägs och frågar hur det gick. Ingen kamera, ingen bokning.\n\nFASTNAT? DET ÄR NORMALT\nEtt tryck: ett mindre steg, en kort paus eller en annan uppgift. Det du har gjort sparas alltid.\n\nLÅG ENERGI? VI VÄLJER\nBerätta för Gumption hur du mår och få en uppgift som passar. Inte hela listan.\n\nTID DU KAN SE\nTimern finns på låsskärmen och i Dynamic Island. Tryck på Klar utan att öppna appen. Widgetar visar ditt nästa lilla steg.\n\nALDRIG NÅGON SKAM\nInget rött, inget ”försenat”, inga streaks som nollställs. Vilodagar är normala. Efter ett uppehåll välkomnar Gumption dig tillbaka och plockar undan gamla uppgifter åt dig.\n\nDINA DATA ÄR SÄKRA\nAllt sparas direkt och synkas med din privata iCloud. Inget konto. Exportera när du vill. Raderade uppgifter väntar i 30 dagar. AI körs på din iPhone med Apple Intelligence, så dina uppgifter lämnar den aldrig.\n\nGUMPTION PLUS\nTimern, uppgifterna, widgetarna och dina data är gratis för alltid. Plus ger obegränsade AI-uppdelningar och kompisen i varje pass. Prova gratis i en vecka – vi påminner dig 2 dagar innan den tar slut. Avsluta med ett tryck.\n\nBetalningen debiteras ditt Apple-ID. Prenumerationer förnyas automatiskt om de inte avslutas minst 24 timmar innan perioden slutar. Hantera dem i Inställningar.\nVillkor: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nIntegritet: https://gumption.app/privacy",
+  "whats_new": "Första versionen av Gumption. Börja med något pyttelitet i dag.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Kom igång med 2 tryck",
+      "subtitle": "En lugn timer och en kompis bredvid dig"
+    },
+    {
+      "scene": "detail",
+      "title": "Stor uppgift? Nu pytteliten.",
+      "subtitle": "AI delar upp den i steg på 2 minuter"
+    },
+    {
+      "scene": "stuck",
+      "title": "Fastnat? Det är normalt.",
+      "subtitle": "Ett mindre steg, en paus eller byt. Ingen skuld."
+    },
+    {
+      "scene": "pick",
+      "title": "Låg energi? Vi väljer.",
+      "subtitle": "En uppgift som passar hur du mår just nu"
+    },
+    {
+      "scene": "home",
+      "title": "Fånga den innan den försvinner",
+      "subtitle": "Skriv eller säg den. Inga mappar, inga datum."
+    },
+    {
+      "scene": "week",
+      "title": "Inga streaks. Ingen skam.",
+      "subtitle": "Se vad du har börjat på. Vilodagar räknas också."
+    }
+  ]
+}

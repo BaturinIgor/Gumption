@@ -1,0 +1,260 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "shouldTranslate": false
+    },
+    "CFBundleName": {
+      "shouldTranslate": false
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption poslouchá, jen když držíš tlačítko mikrofonu, aby za tebe napsal úkol."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption lytter kun, mens du holder mikrofonknappen nede, så din opgave kan blive skrevet for dig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption hört nur zu, solange du die Mikrofontaste hältst, und schreibt deine Aufgabe für dich auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption listens only while you hold the mic button, to type your task for you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption solo escucha mientras mantienes pulsado el botón del micrófono, para escribir tu tarea por ti."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption kuuntelee vain silloin, kun pidät mikrofonipainiketta painettuna, ja kirjoittaa tehtäväsi puolestasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption n’écoute que pendant que tu maintiens le bouton micro, pour écrire ta tâche à ta place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption ascolta solo mentre tieni premuto il tasto del microfono, per scrivere l’attività al posto tuo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumptionは、マイクボタンを押している間だけ音声を聞き取り、タスクを入力します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption은 마이크 버튼을 누르고 있는 동안에만 들으며, 할 일을 대신 입력해 줘요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption lytter bare mens du holder inne mikrofonknappen, for å skrive oppgaven for deg."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption luistert alleen terwijl je de microfoonknop ingedrukt houdt, om je taak voor je te typen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption słucha tylko wtedy, gdy przytrzymujesz przycisk mikrofonu, żeby wpisać za ciebie zadanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Gumption só ouve enquanto você segura o botão do microfone, para digitar sua tarefa por você."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption слушает, только пока ты удерживаешь кнопку микрофона, чтобы записать задачу за тебя."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption lyssnar bara medan du håller in mikrofonknappen, för att skriva din uppgift åt dig."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption yalnızca mikrofon düğmesini basılı tuttuğunda, görevini senin yerine yazmak için dinler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption слухає лише тоді, коли ти тримаєш кнопку мікрофона, щоб записати завдання за тебе."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption 只在你按住麦克风按钮时聆听，帮你把任务输入进去。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumption 只在你按住麥克風按鈕時聆聽，幫你把任務輸入進去。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tvoje slova se na iPhonu převedou na text, aby se přidal úkol."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dine ord bliver lavet om til tekst på din iPhone for at tilføje en opgave."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Worte werden auf deinem iPhone in Text umgewandelt, um eine Aufgabe hinzuzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your words are turned into text on your iPhone to add a task."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus palabras se convierten en texto en tu iPhone para añadir una tarea."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanasi muutetaan tekstiksi iPhonessasi tehtävän lisäämistä varten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes mots sont transformés en texte sur ton iPhone pour ajouter une tâche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue parole vengono trasformate in testo sul tuo iPhone per aggiungere un’attività."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話した言葉はiPhone上で文字に変換され、タスクとして追加されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말한 내용은 iPhone에서 텍스트로 바뀌어 할 일로 추가돼요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordene dine gjøres om til tekst på iPhonen din for å legge til en oppgave."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je woorden worden op je iPhone omgezet in tekst om een taak toe te voegen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje słowa są zamieniane na tekst na twoim iPhonie, żeby dodać zadanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas palavras viram texto no seu iPhone para adicionar uma tarefa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твои слова превращаются в текст прямо на iPhone, чтобы добавить задачу."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina ord blir till text på din iPhone så att en uppgift kan läggas till."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev eklemek için söylediklerin iPhone'unda metne dönüştürülür."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твої слова перетворюються на текст на твоєму iPhone, щоб додати завдання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你说的话会在 iPhone 上转换成文字，用来添加任务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你說的話會在 iPhone 上轉換成文字，用來新增任務。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

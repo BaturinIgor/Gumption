@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Strings added after the copy freeze (review fixes), translated for all 19 languages.
+Run after the main translations are in tools/i18n/translations/: it adds these keys to each file."""
+import json, pathlib
+
+K_KEPT = "Anything newer is kept aside on this iPhone, not deleted."
+K_BRING = "Bring them back"
+K_ADD = "Couldn't add it just now. Please open Gumption and try again."
+K_SAVE = "Couldn't save just now. Gumption keeps trying, nothing is lost."
+K_MOVED = "I moved %lld older tasks to Later."
+K_ENDS = "Plus ends %@."
+K_RENEW = "Renews automatically at the price above until you cancel."
+K_COPY = "Use the safety copy from %@"
+
+T = {
+ "de": {K_KEPT: "Alles Neuere bleibt auf diesem iPhone beiseitegelegt, nichts wird gelöscht.", K_BRING: "Zurückholen",
+        K_ADD: "Das hat gerade nicht geklappt. Öffne Gumption und versuch es noch einmal.",
+        K_SAVE: "Speichern hat gerade nicht geklappt. Gumption versucht es weiter, nichts geht verloren.",
+        K_MOVED: {"one": "Ich habe %lld ältere Aufgabe nach „Später“ verschoben.", "other": "Ich habe %lld ältere Aufgaben nach „Später“ verschoben."},
+        K_ENDS: "Plus endet am %@.", K_RENEW: "Verlängert sich automatisch zum oben genannten Preis, bis du kündigst.",
+        K_COPY: "Sicherungskopie vom %@ verwenden"},
+ "fr": {K_KEPT: "Tout ce qui est plus récent reste de côté sur cet iPhone, rien n’est supprimé.", K_BRING: "Les remettre",
+        K_ADD: "Impossible de l’ajouter pour l’instant. Ouvre Gumption et réessaie.",
+        K_SAVE: "Enregistrement impossible pour l’instant. Gumption réessaie, rien n’est perdu.",
+        K_MOVED: {"one": "J’ai déplacé %lld ancienne tâche dans « Plus tard ».", "other": "J’ai déplacé %lld anciennes tâches dans « Plus tard »."},
+        K_ENDS: "Plus se termine le %@.", K_RENEW: "Renouvellement automatique au prix ci-dessus jusqu’à ce que tu annules.",
+        K_COPY: "Utiliser la copie de sécurité du %@"},
+ "es": {K_KEPT: "Todo lo más reciente se guarda aparte en este iPhone, no se borra.", K_BRING: "Recuperarlas",
+        K_ADD: "No se ha podido añadir ahora. Abre Gumption e inténtalo de nuevo.",
+        K_SAVE: "No se ha podido guardar ahora. Gumption lo sigue intentando, no se pierde nada.",
+        K_MOVED: {"one": "He movido %lld tarea antigua a Más tarde.", "other": "He movido %lld tareas antiguas a Más tarde."},
+        K_ENDS: "Plus termina el %@.", K_RENEW: "Se renueva automáticamente al precio indicado hasta que canceles.",
+        K_COPY: "Usar la copia de seguridad del %@"},
+ "it": {K_KEPT: "Tutto ciò che è più recente resta da parte su questo iPhone, non viene eliminato.", K_BRING: "Riportale qui",
+        K_ADD: "Non è stato possibile aggiungerla ora. Apri Gumption e riprova.",
+        K_SAVE: "Non è stato possibile salvare ora. Gumption continua a provare, non si perde nulla.",
+        K_MOVED: {"one": "Ho spostato %lld attività meno recente in Più tardi.", "other": "Ho spostato %lld attività meno recenti in Più tardi."},
+        K_ENDS: "Plus termina il %@.", K_RENEW: "Si rinnova automaticamente al prezzo indicato finché non annulli.",
+        K_COPY: "Usa la copia di sicurezza del %@"},
+ "pt-BR": {K_KEPT: "Tudo o que é mais recente fica guardado à parte neste iPhone, nada é apagado.", K_BRING: "Trazer de volta",
+        K_ADD: "Não deu para adicionar agora. Abra o Gumption e tente de novo.",
+        K_SAVE: "Não deu para salvar agora. O Gumption continua tentando, nada se perde.",
+        K_MOVED: {"one": "Movi %lld tarefa antiga para Depois.", "other": "Movi %lld tarefas antigas para Depois."},
+        K_ENDS: "O Plus termina em %@.", K_RENEW: "Renova automaticamente pelo preço acima até você cancelar.",
+        K_COPY: "Usar a cópia de segurança de %@"},
+ "nl": {K_KEPT: "Alles wat nieuwer is, blijft apart bewaard op deze iPhone. Er wordt niets verwijderd.", K_BRING: "Terugzetten",
+        K_ADD: "Toevoegen lukte nu niet. Open Gumption en probeer het opnieuw.",
+        K_SAVE: "Bewaren lukte nu niet. Gumption blijft het proberen, er gaat niets verloren.",
+        K_MOVED: {"one": "Ik heb %lld oudere taak naar Later gezet.", "other": "Ik heb %lld oudere taken naar Later gezet."},
+        K_ENDS: "Plus stopt op %@.", K_RENEW: "Wordt automatisch verlengd tegen de prijs hierboven tot je opzegt.",
+        K_COPY: "Reservekopie van %@ gebruiken"},
+ "sv": {K_KEPT: "Allt nyare sparas undan på den här iPhonen, inget raderas.", K_BRING: "Ta tillbaka",
+        K_ADD: "Det gick inte att lägga till just nu. Öppna Gumption och försök igen.",
+        K_SAVE: "Det gick inte att spara just nu. Gumption fortsätter försöka, inget går förlorat.",
+        K_MOVED: {"one": "Jag flyttade %lld äldre uppgift till Senare.", "other": "Jag flyttade %lld äldre uppgifter till Senare."},
+        K_ENDS: "Plus upphör %@.", K_RENEW: "Förnyas automatiskt till priset ovan tills du avslutar.",
+        K_COPY: "Använd säkerhetskopian från %@"},
+ "da": {K_KEPT: "Alt nyere gemmes til side på denne iPhone, intet slettes.", K_BRING: "Hent dem tilbage",
+        K_ADD: "Det kunne ikke tilføjes lige nu. Åbn Gumption, og prøv igen.",
+        K_SAVE: "Det kunne ikke gemmes lige nu. Gumption bliver ved med at prøve, intet går tabt.",
+        K_MOVED: {"one": "Jeg flyttede %lld ældre opgave til Senere.", "other": "Jeg flyttede %lld ældre opgaver til Senere."},
+        K_ENDS: "Plus slutter %@.", K_RENEW: "Fornyes automatisk til prisen ovenfor, indtil du opsiger.",
+        K_COPY: "Brug sikkerhedskopien fra %@"},
+ "nb": {K_KEPT: "Alt som er nyere, legges til side på denne iPhonen. Ingenting slettes.", K_BRING: "Hent dem tilbake",
+        K_ADD: "Kunne ikke legge den til akkurat nå. Åpne Gumption og prøv igjen.",
+        K_SAVE: "Kunne ikke lagre akkurat nå. Gumption prøver videre, ingenting går tapt.",
+        K_MOVED: {"one": "Jeg flyttet %lld eldre oppgave til Senere.", "other": "Jeg flyttet %lld eldre oppgaver til Senere."},
+        K_ENDS: "Plus avsluttes %@.", K_RENEW: "Fornyes automatisk til prisen over til du sier opp.",
+        K_COPY: "Bruk sikkerhetskopien fra %@"},
+ "fi": {K_KEPT: "Kaikki uudempi säilyy erillään tässä iPhonessa, mitään ei poisteta.", K_BRING: "Palauta ne",
+        K_ADD: "Lisääminen ei onnistunut juuri nyt. Avaa Gumption ja yritä uudelleen.",
+        K_SAVE: "Tallentaminen ei onnistunut juuri nyt. Gumption yrittää uudelleen, mitään ei katoa.",
+        K_MOVED: {"one": "Siirsin %lld vanhemman tehtävän kohtaan Myöhemmin.", "other": "Siirsin %lld vanhempaa tehtävää kohtaan Myöhemmin."},
+        K_ENDS: "Plus päättyy %@.", K_RENEW: "Uusiutuu automaattisesti yllä olevaan hintaan, kunnes peruutat.",
+        K_COPY: "Käytä varmuuskopiota (%@)"},
+ "pl": {K_KEPT: "Wszystko nowsze zostaje odłożone na tym iPhonie, nic nie jest usuwane.", K_BRING: "Przywróć je",
+        K_ADD: "Nie udało się teraz dodać. Otwórz Gumption i spróbuj ponownie.",
+        K_SAVE: "Nie udało się teraz zapisać. Gumption próbuje dalej, nic nie przepada.",
+        K_MOVED: {"one": "%lld starsze zadanie jest teraz w „Później”.", "few": "%lld starsze zadania są teraz w „Później”.",
+                  "many": "%lld starszych zadań jest teraz w „Później”.", "other": "%lld starszego zadania jest teraz w „Później”."},
+        K_ENDS: "Plus kończy się %@.", K_RENEW: "Odnawia się automatycznie w cenie podanej wyżej, dopóki nie anulujesz.",
+        K_COPY: "Użyj kopii zapasowej z %@"},
+ "cs": {K_KEPT: "Vše novější zůstane stranou v tomto iPhonu, nic se nesmaže.", K_BRING: "Vrátit zpět",
+        K_ADD: "Teď se to nepodařilo přidat. Otevři Gumption a zkus to znovu.",
+        K_SAVE: "Teď se nepodařilo uložit. Gumption to zkouší dál, nic se neztratí.",
+        K_MOVED: {"one": "%lld starší úkol je teď v Později.", "few": "%lld starší úkoly jsou teď v Později.",
+                  "many": "%lld staršího úkolu je teď v Později.", "other": "%lld starších úkolů je teď v Později."},
+        K_ENDS: "Plus končí %@.", K_RENEW: "Automaticky se obnovuje za cenu výše, dokud ho nezrušíš.",
+        K_COPY: "Použít zálohu z %@"},
+ "tr": {K_KEPT: "Daha yeni olan her şey bu iPhone’da ayrı tutulur, hiçbir şey silinmez.", K_BRING: "Geri getir",
+        K_ADD: "Şu an eklenemedi. Gumption’ı aç ve tekrar dene.",
+        K_SAVE: "Şu an kaydedilemedi. Gumption denemeye devam ediyor, hiçbir şey kaybolmaz.",
+        K_MOVED: {"one": "%lld eski görevi Sonra’ya taşıdım.", "other": "%lld eski görevi Sonra’ya taşıdım."},
+        K_ENDS: "Plus %@ tarihinde sona eriyor.", K_RENEW: "İptal edene kadar yukarıdaki fiyattan otomatik yenilenir.",
+        K_COPY: "%@ tarihli yedeği kullan"},
+ "ru": {K_KEPT: "Всё более новое останется в стороне на этом iPhone, ничего не удалится.", K_BRING: "Вернуть их",
+        K_ADD: "Сейчас не получилось добавить. Открой Gumption и попробуй ещё раз.",
+        K_SAVE: "Сейчас не получилось сохранить. Gumption пробует снова, ничего не потеряется.",
+        K_MOVED: {"one": "%lld старая задача теперь в «Потом».", "few": "%lld старые задачи теперь в «Потом».",
+                  "many": "%lld старых задач теперь в «Потом».", "other": "%lld старой задачи теперь в «Потом»."},
+        K_ENDS: "Plus закончится %@.", K_RENEW: "Продлевается автоматически по цене выше, пока не отменишь.",
+        K_COPY: "Взять резервную копию от %@"},
+ "uk": {K_KEPT: "Усе новіше залишиться окремо на цьому iPhone, нічого не видалиться.", K_BRING: "Повернути їх",
+        K_ADD: "Зараз не вдалося додати. Відкрий Gumption і спробуй ще раз.",
+        K_SAVE: "Зараз не вдалося зберегти. Gumption пробує знову, нічого не загубиться.",
+        K_MOVED: {"one": "%lld стара задача тепер у «Пізніше».", "few": "%lld старі задачі тепер у «Пізніше».",
+                  "many": "%lld старих задач тепер у «Пізніше».", "other": "%lld старої задачі тепер у «Пізніше»."},
+        K_ENDS: "Plus закінчиться %@.", K_RENEW: "Подовжується автоматично за ціною вище, доки не скасуєш.",
+        K_COPY: "Взяти резервну копію від %@"},
+ "ja": {K_KEPT: "それより新しいデータはこのiPhoneに別に保管され、削除されません。", K_BRING: "元に戻す",
+        K_ADD: "今は追加できませんでした。Gumptionを開いてもう一度お試しください。",
+        K_SAVE: "今は保存できませんでした。Gumptionが再試行するので、何も失われません。",
+        K_MOVED: {"other": "古いタスク%lld件を「あとで」に移しました。"},
+        K_ENDS: "Plusは%@に終了します。", K_RENEW: "解約するまで、上記の価格で自動更新されます。",
+        K_COPY: "%@の安全コピーを使う"},
+ "ko": {K_KEPT: "그 이후의 데이터는 이 iPhone에 따로 보관되며 삭제되지 않아요.", K_BRING: "다시 가져오기",
+        K_ADD: "지금은 추가하지 못했어요. Gumption을 열고 다시 시도해 주세요.",
+        K_SAVE: "지금은 저장하지 못했어요. Gumption이 계속 시도하니 사라지는 건 없어요.",
+        K_MOVED: {"other": "오래된 할 일 %lld개를 '나중에'로 옮겼어요."},
+        K_ENDS: "Plus가 %@에 종료돼요.", K_RENEW: "해지할 때까지 위 가격으로 자동 갱신돼요.",
+        K_COPY: "%@ 안전 사본 사용하기"},
+ "zh-Hans": {K_KEPT: "更新的数据会单独保留在这台 iPhone 上，不会删除。", K_BRING: "放回来",
+        K_ADD: "暂时没能添加。请打开 Gumption 再试一次。",
+        K_SAVE: "暂时没能保存。Gumption 会继续尝试，什么都不会丢。",
+        K_MOVED: {"other": "我把 %lld 个旧任务移到了“稍后”。"},
+        K_ENDS: "Plus 将于 %@ 结束。", K_RENEW: "按上方价格自动续订，直到你取消。",
+        K_COPY: "使用 %@ 的安全副本"},
+ "zh-Hant": {K_KEPT: "較新的資料會另外保留在這支 iPhone 上，不會刪除。", K_BRING: "放回來",
+        K_ADD: "暫時無法加入。請打開 Gumption 再試一次。",
+        K_SAVE: "暫時無法儲存。Gumption 會繼續嘗試，什麼都不會遺失。",
+        K_MOVED: {"other": "我把 %lld 個舊任務移到「稍後」了。"},
+        K_ENDS: "Plus 將於 %@ 結束。", K_RENEW: "會以上方價格自動續訂，直到你取消。",
+        K_COPY: "使用 %@ 的安全備份"},
+}
+
+if __name__ == "__main__":
+    root = pathlib.Path(__file__).resolve().parent / "translations"
+    for lang, strings in T.items():
+        path = root / f"{lang}.json"
+        if not path.exists():
+            print("skip", lang)
+            continue
+        data = json.loads(path.read_text())
+        data["strings"].update(strings)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+        print("added", lang)

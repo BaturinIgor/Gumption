@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: TDAH, comece já",
+  "subtitle": "Timer de foco e parceiro IA",
+  "keywords": "procrastinação,concentração,tarefas,afazeres,lista,planner,pomodoro,rotina,body doubling,organização",
+  "promotional_text": "Travou em alguma coisa? Toque em Começar. O Gumption divide tudo em passos de 2 minutos e fica com você enquanto faz o primeiro. Sem sequências, sem culpa.",
+  "description": "O Gumption ajuda você a começar. Não a planejar, não a organizar: a começar.\n\nSe você tem TDAH, conhece a sensação: a tarefa é simples, mas começar parece impossível. O Gumption foi feito exatamente para esse momento.\n\nCOMECE EM DOIS TOQUES\nDigite ou fale a tarefa. Toque em Começar. Um timer tranquilo e um parceiro estão ali com você.\n\nTAREFA GRANDE? FICA MÍNIMA\nA IA divide qualquer tarefa em passos pequenos e concretos. O primeiro sempre leva um ou dois minutos. Ainda grande demais? Toque em “Passos menores”.\n\nUM PARCEIRO DO SEU LADO\nComo body doubling, no seu bolso. Seu parceiro dá oi quando você começa, aparece na metade e pergunta como foi. Sem câmera, sem agendamento.\n\nTRAVOU? É NORMAL\nUm toque: um passo menor, uma pausa curta ou outra tarefa. Seu progresso fica sempre salvo.\n\nPOUCA ENERGIA? A GENTE ESCOLHE\nConte ao Gumption como você está e receba uma tarefa que combina. Não a lista inteira.\n\nTEMPO QUE VOCÊ VÊ\nO timer fica na Tela Bloqueada e na Dynamic Island. Toque em Feito sem abrir o app. Os widgets mostram seu próximo passinho.\n\nSEM VERGONHA, NUNCA\nSem vermelho, sem “atrasado”, sem sequências que zeram. Dias de descanso são normais. Depois de uma pausa, o Gumption te recebe de volta e guarda as tarefas antigas para você.\n\nSEUS DADOS ESTÃO SEGUROS\nTudo é salvo na hora e sincronizado com seu iCloud privado. Sem conta. Exporte quando quiser. Tarefas apagadas esperam 30 dias. A IA roda no seu iPhone com a Apple Intelligence, então suas tarefas nunca saem dele.\n\nGUMPTION PLUS\nO timer, as tarefas, os widgets e seus dados são grátis para sempre. O Plus dá divisões com IA ilimitadas e seu parceiro em toda sessão. Experimente grátis por uma semana; avisamos 2 dias antes de terminar. Cancele com um toque.\n\nO pagamento é cobrado no seu ID Apple. As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período. Gerencie em Ajustes.\nTermos: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacidade: https://gumption.app/privacy",
+  "whats_new": "A primeira versão do Gumption. Comece hoje algo bem pequeno.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Comece em 2 toques",
+      "subtitle": "Um timer tranquilo e um parceiro do seu lado"
+    },
+    {
+      "scene": "detail",
+      "title": "Tarefa grande? Fica mínima.",
+      "subtitle": "A IA divide em passos de 2 minutos"
+    },
+    {
+      "scene": "stuck",
+      "title": "Travou? É normal.",
+      "subtitle": "Um passo menor, uma pausa ou troque. Sem culpa."
+    },
+    {
+      "scene": "pick",
+      "title": "Pouca energia? A gente escolhe",
+      "subtitle": "Uma tarefa que combina com você agora"
+    },
+    {
+      "scene": "home",
+      "title": "Anote antes que escape",
+      "subtitle": "Digite ou fale. Sem pastas, sem datas."
+    },
+    {
+      "scene": "week",
+      "title": "Sem sequências. Sem culpa.",
+      "subtitle": "Veja o que você começou. Descanso também conta."
+    }
+  ]
+}
