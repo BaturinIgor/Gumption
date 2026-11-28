@@ -21,6 +21,8 @@ struct ExportTask: Codable, Equatable {
     var estimateMinutes: Int?
     var completedAt: Date?
     var deletedAt: Date?
+    /// Added in export version 1 as optional: older files without it still import.
+    var parkedAt: Date?
     var steps: [ExportStep]
 }
 
@@ -62,7 +64,7 @@ enum DataTransfer {
                 ExportTask(
                     id: task.id, title: task.title, createdAt: task.createdAt, updatedAt: task.updatedAt,
                     energy: task.energy, estimateMinutes: task.estimateMinutes,
-                    completedAt: task.completedAt, deletedAt: task.deletedAt,
+                    completedAt: task.completedAt, deletedAt: task.deletedAt, parkedAt: task.parkedAt,
                     steps: task.orderedSteps.map {
                         ExportStep(id: $0.id, text: $0.text, order: $0.order, minutes: $0.minutes, doneAt: $0.doneAt)
                     }
@@ -136,6 +138,7 @@ enum DataTransfer {
             task.updatedAt = item.updatedAt
             task.completedAt = item.completedAt
             task.deletedAt = item.deletedAt
+            task.parkedAt = item.parkedAt
             context.insert(task)
             for s in item.steps {
                 let step = TaskStep(text: s.text, order: s.order, minutes: s.minutes)

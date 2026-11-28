@@ -75,6 +75,32 @@ enum TaskActions {
         Persistence.save(context)
     }
 
+    /// Moves a task to "Later": out of the main list, never deleted.
+    static func park(_ task: TaskItem, in context: ModelContext, now: Date = .now) {
+        task.parkedAt = now
+        touch(task)
+        Persistence.save(context)
+    }
+
+    static func unpark(_ task: TaskItem, in context: ModelContext) {
+        task.parkedAt = nil
+        touch(task)
+        Persistence.save(context)
+    }
+
+    /// Saves a breakdown as the task's steps, after any steps it already has.
+    static func addSteps(_ planned: [PlannedStep], to task: TaskItem, in context: ModelContext) {
+        var order = (task.orderedSteps.last?.order ?? -1) + 1
+        for item in planned {
+            let step = TaskStep(text: item.text, order: order, minutes: item.minutes)
+            context.insert(step)
+            step.task = task
+            order += 1
+        }
+        touch(task)
+        Persistence.save(context)
+    }
+
     static func daysLeft(deletedAt: Date, now: Date = .now) -> Int {
         let expires = deletedAt.addingTimeInterval(Persistence.softDeleteRetention)
         return max(0, Int(ceil(expires.timeIntervalSince(now) / 86_400)))

@@ -28,13 +28,13 @@ final class MigrationTests: XCTestCase {
             let config = ModelConfiguration(schema: oldSchema, url: url, cloudKitDatabase: .none)
             let container = try ModelContainer(for: oldSchema, configurations: config)
             let context = ModelContext(container)
-            let task = TaskItem(title: "Call the dentist", energy: 0, estimateMinutes: 5)
+            let task = GumptionSchemaV1.TaskItem(title: "Call the dentist", energy: 0, estimateMinutes: 5)
             taskID = task.id
             context.insert(task)
-            let step = TaskStep(text: "Find the number", order: 0, minutes: 1)
+            let step = GumptionSchemaV1.TaskStep(text: "Find the number", order: 0, minutes: 1)
             context.insert(step)
             step.task = task
-            context.insert(FocusSession(taskID: task.id, stepID: step.id, plannedSeconds: 120))
+            context.insert(GumptionSchemaV1.FocusSession(taskID: task.id, stepID: step.id, plannedSeconds: 120))
             try context.save()
         }
 
@@ -47,6 +47,51 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(task.energy, 0)
         XCTAssertEqual(task.orderedSteps.map(\.text), ["Find the number"])
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<FocusSession>()), 1)
+    }
+
+    /// V1 store (0.1 builds, versioned) opens as V2 with every field kept and `parkedAt` empty.
+    func testV1StoreMigratesToV2() throws {
+        let url = tempDir.appending(path: "v1.store")
+        let taskID: UUID
+        let created = Date(timeIntervalSince1970: 1_700_000_000)
+        do {
+            let schema = Schema(versionedSchema: GumptionSchemaV1.self)
+            let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: config)
+            let context = ModelContext(container)
+            let task = GumptionSchemaV1.TaskItem(title: "Pay the electricity bill", energy: 2, estimateMinutes: 15)
+            task.createdAt = created
+            task.deletedAt = created
+            taskID = task.id
+            context.insert(task)
+            for (i, text) in ["Find the bill", "Open the bank app", "Pay"].enumerated() {
+                let step = GumptionSchemaV1.TaskStep(text: text, order: i, minutes: 2)
+                if i == 0 { step.doneAt = created }
+                context.insert(step)
+                step.task = task
+            }
+            let session = GumptionSchemaV1.FocusSession(taskID: task.id, stepID: nil, plannedSeconds: 600, startedAt: created)
+            session.endedAt = created.addingTimeInterval(600)
+            session.outcome = FocusOutcome.done
+            context.insert(session)
+            try context.save()
+        }
+
+        let container = try Persistence.makeContainer(storeURL: url, appVersion: "v2-test", cloudKitDatabase: .none)
+        let context = ModelContext(container)
+        let task = try XCTUnwrap(context.fetch(FetchDescriptor<TaskItem>()).first)
+        XCTAssertEqual(task.id, taskID)
+        XCTAssertEqual(task.title, "Pay the electricity bill")
+        XCTAssertEqual(task.energy, 2)
+        XCTAssertEqual(task.estimateMinutes, 15)
+        XCTAssertEqual(task.createdAt, created)
+        XCTAssertEqual(task.deletedAt, created)
+        XCTAssertNil(task.parkedAt)
+        XCTAssertEqual(task.orderedSteps.map(\.text), ["Find the bill", "Open the bank app", "Pay"])
+        XCTAssertEqual(task.orderedSteps.first?.doneAt, created)
+        let session = try XCTUnwrap(context.fetch(FetchDescriptor<FocusSession>()).first)
+        XCTAssertEqual(session.outcome, FocusOutcome.done)
+        XCTAssertEqual(session.plannedSeconds, 600)
     }
 
     /// A store that can't be opened is restored from the backup, and the broken

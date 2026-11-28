@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum Persistence {
-    static let schema = Schema(versionedSchema: GumptionSchemaV1.self)
+    static let schema = Schema(versionedSchema: GumptionSchemaV2.self)
     /// Shared with the widgets and the Live Activity, so they read the same store.
     static let appGroupID = "group.app.gumption.Gumption"
     static let softDeleteRetention: TimeInterval = 30 * 24 * 60 * 60
