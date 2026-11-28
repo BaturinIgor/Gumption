@@ -6,39 +6,44 @@ Not a planner. A start button.
 
 ## Status
 
-Early development. Working in the app so far:
-
-- Quick capture, task list, remove with 5-second undo
-- Task detail: name, energy, estimate, steps (add, tick, reorder, edit)
-- Focus with a ring timer, step by step, "I'm stuck" (smaller step, break, switch), break screen, task complete
-- Your week (things started, focus minutes per day, steps done)
-- Settings, Your data (iCloud status, safety copies, JSON/CSV export, additive import), Recently deleted
-
-Not yet: AI breakdown and buddy, voice capture, widgets and Live Activity, reminders, subscription.
+Feature-complete for 1.0, waiting for accounts and a beta. See [release checklist](docs/release-checklist.md) for what's left.
 
 ## Product docs
 
 - [Requirements (MVP 1.0)](docs/requirements.md)
 - [Version plan](docs/roadmap.md)
 - [Data safety requirements](docs/data-safety.md)
+- [Release checklist](docs/release-checklist.md)
+- [Privacy policy](docs/privacy.md)
+- App Store metadata and screenshots: `docs/appstore/`
 
 ## Stack
 
 - Swift, SwiftUI, iOS 17+
 - SwiftData for local storage, synced to the user's private iCloud database (CloudKit)
 - No account, no own sync server
-- A thin backend only as a proxy to the AI provider (1.0) and for the quiet-room counter (1.1)
+- AI on device with Apple Intelligence (Foundation Models), templates as the offline fallback; no backend in 1.0
+- StoreKit 2 for Gumption Plus, WidgetKit and ActivityKit for widgets and the Live Activity
+- Google Analytics for Firebase (anonymous, opt-out, no task text), as in the other apps
 
 Apple platforms only: iPhone first, then iPad, Apple Watch and Mac. No Android, no web.
 
 ## Build
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Requires Xcode 27+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
 xcodegen generate
 xcodebuild test -project Gumption.xcodeproj -scheme Gumption \
-  -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' CODE_SIGNING_ALLOWED=NO
 ```
 
 The `.xcodeproj` is generated from `project.yml` and is not committed.
+
+Useful scripts:
+
+- `tools/screenshots/make_all.sh [lang…]`: App Store screenshots for every language (simulator + composer)
+- `python3 tools/i18n/merge.py`: merges `tools/i18n/translations/*.json` into the String Catalogs
+- `swift tools/icon/make_icon.swift <appiconset>`: renders the app icon
+- `tools/analytics/add_firebase_config.sh <bundle id>`: adds the Firebase config for App Store builds
+- Launch with `-Screenshots <home|focus|detail|pick|stuck|week>` for sample data in memory

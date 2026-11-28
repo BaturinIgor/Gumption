@@ -52,6 +52,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleAllowMixedLocalizations: true
+        CFBundleLocalizations: [en, de, fr, es, it, pt-BR, nl, sv, da, nb, fi, pl, cs, tr, ja, ko, zh-Hans, zh-Hant, ru, uk]
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
         NSMicrophoneUsageDescription: Gumption listens only while you hold the mic button, to type your task for you.

@@ -1,0 +1,1511 @@
+{
+ "strings": {
+  "%@ a month": {
+   "type": "simple",
+   "en": "%@ a month"
+  },
+  "%@ a year (%@/mo)": {
+   "type": "simple",
+   "en": "%1$@ a year (%2$@/mo)"
+  },
+  "%@ left": {
+   "type": "simple",
+   "en": "%@ left"
+  },
+  "%@: done.": {
+   "type": "simple",
+   "en": "%@: done."
+  },
+  "%lld": {
+   "type": "simple",
+   "en": "%lld"
+  },
+  "%lld free breakdowns left today.": {
+   "type": "simple",
+   "en": "%lld free breakdowns left today.",
+   "pluralize": true
+  },
+  "%lld min": {
+   "type": "simple",
+   "en": "%lld min",
+   "pluralize": true
+  },
+  "%lld min today": {
+   "type": "simple",
+   "en": "%lld min today",
+   "pluralize": true
+  },
+  "%lld minutes on ": {
+   "type": "simple",
+   "en": "%lld minutes on ",
+   "pluralize": true
+  },
+  "%lld steps · %lld days left": {
+   "type": "substitutions",
+   "en": "%#@steps@ · %#@days@",
+   "subs": {
+    "days": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "forms": {
+      "one": "%arg day left",
+      "other": "%arg days left"
+     }
+    },
+    "steps": {
+     "argNum": 1,
+     "formatSpecifier": "lld",
+     "forms": {
+      "one": "%arg step",
+      "other": "%arg steps"
+     }
+    }
+   }
+  },
+  "%lld tasks. If you reinstall, everything comes back.": {
+   "type": "plural",
+   "en": {
+    "one": "%lld task. If you reinstall, everything comes back.",
+    "other": "%lld tasks. If you reinstall, everything comes back."
+   }
+  },
+  "+ Add a step": {
+   "type": "simple",
+   "en": "+ Add a step"
+  },
+  "~%lld min": {
+   "type": "simple",
+   "en": "~%lld min",
+   "pluralize": true
+  },
+  "2 minutes, tops": {
+   "type": "simple",
+   "en": "2 minutes, tops"
+  },
+  "5 more minutes": {
+   "type": "simple",
+   "en": "5 more minutes"
+  },
+  "7 days free, then %@ a month": {
+   "type": "simple",
+   "en": "7 days free, then %@ a month"
+  },
+  "7 days free, then %@ a year (%@/mo)": {
+   "type": "simple",
+   "en": "7 days free, then %1$@ a year (%2$@/mo)"
+  },
+  "A copy is made automatically before every update.": {
+   "type": "simple",
+   "en": "A copy is made automatically before every update."
+  },
+  "A desk, a shelf, a chair": {
+   "type": "simple",
+   "en": "A desk, a shelf, a chair"
+  },
+  "A quiet week. Whenever you're ready, one tiny step is enough.": {
+   "type": "simple",
+   "en": "A quiet week. Whenever you're ready, one tiny step is enough."
+  },
+  "A real person reads every message.": {
+   "type": "simple",
+   "en": "A real person reads every message."
+  },
+  "A small start counts. Tap to begin with me.": {
+   "type": "simple",
+   "en": "A small start counts. Tap to begin with me."
+  },
+  "About how long?": {
+   "type": "simple",
+   "en": "About how long?"
+  },
+  "Add": {
+   "type": "simple",
+   "en": "Add"
+  },
+  "Add a greeting and a sign-off": {
+   "type": "simple",
+   "en": "Add a greeting and a sign-off"
+  },
+  "Add a task": {
+   "type": "simple",
+   "en": "Add a task"
+  },
+  "Add a task by voice": {
+   "type": "simple",
+   "en": "Add a task by voice"
+  },
+  "Add AI steps": {
+   "type": "simple",
+   "en": "Add AI steps"
+  },
+  "Add by voice": {
+   "type": "simple",
+   "en": "Add by voice"
+  },
+  "Add detergent and press Start": {
+   "type": "simple",
+   "en": "Add detergent and press Start"
+  },
+  "Add one thing": {
+   "type": "simple",
+   "en": "Add one thing"
+  },
+  "Added %lld tasks. %lld were already here.": {
+   "type": "substitutions",
+   "en": "%#@added@ %#@skipped@",
+   "subs": {
+    "added": {
+     "argNum": 1,
+     "formatSpecifier": "lld",
+     "forms": {
+      "one": "Added %arg task.",
+      "other": "Added %arg tasks."
+     }
+    },
+    "skipped": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "forms": {
+      "one": "%arg was already here.",
+      "other": "%arg were already here."
+     }
+    }
+   }
+  },
+  "Added. Start whenever you're ready.": {
+   "type": "simple",
+   "en": "Added. Start whenever you're ready."
+  },
+  "Adds a task to Gumption.": {
+   "type": "simple",
+   "en": "Adds a task to Gumption."
+  },
+  "Afternoon": {
+   "type": "simple",
+   "en": "Afternoon"
+  },
+  "AI help": {
+   "type": "simple",
+   "en": "AI help"
+  },
+  "Another one": {
+   "type": "simple",
+   "en": "Another one"
+  },
+  "Any task, as tiny as you need, any time.": {
+   "type": "simple",
+   "en": "Any task, as tiny as you need, any time."
+  },
+  "Apple Intelligence doesn't support this language yet.": {
+   "type": "simple",
+   "en": "Apple Intelligence doesn't support this language yet."
+  },
+  "Apple Intelligence is on": {
+   "type": "simple",
+   "en": "Apple Intelligence is on"
+  },
+  "Apple Intelligence is still getting ready on this iPhone.": {
+   "type": "simple",
+   "en": "Apple Intelligence is still getting ready on this iPhone."
+  },
+  "Archive it so it's off your mind": {
+   "type": "simple",
+   "en": "Archive it so it's off your mind"
+  },
+  "Back to: %@": {
+   "type": "simple",
+   "en": "Back to: %@"
+  },
+  "Before an update": {
+   "type": "simple",
+   "en": "Before an update"
+  },
+  "Book the dentist": {
+   "type": "simple",
+   "en": "Book the dentist"
+  },
+  "Break": {
+   "type": "simple",
+   "en": "Break"
+  },
+  "Break · your step is paused and saved": {
+   "type": "simple",
+   "en": "Break · your step is paused and saved"
+  },
+  "Break · your step is saved": {
+   "type": "simple",
+   "en": "Break · your step is saved"
+  },
+  "Break it down": {
+   "type": "simple",
+   "en": "Break it down"
+  },
+  "Break it down into tiny steps": {
+   "type": "simple",
+   "en": "Break it down into tiny steps"
+  },
+  "Break length": {
+   "type": "simple",
+   "en": "Break length"
+  },
+  "Breakdowns and the buddy run on your iPhone. Your tasks are never sent anywhere.": {
+   "type": "simple",
+   "en": "Breakdowns and the buddy run on your iPhone. Your tasks are never sent anywhere."
+  },
+  "Breaks this task into small steps": {
+   "type": "simple",
+   "en": "Breaks this task into small steps"
+  },
+  "Bring back": {
+   "type": "simple",
+   "en": "Bring back"
+  },
+  "Buddy: %@": {
+   "type": "simple",
+   "en": "Buddy: %@"
+  },
+  "Buy for %@": {
+   "type": "simple",
+   "en": "Buy for %@"
+  },
+  "Cancel": {
+   "type": "simple",
+   "en": "Cancel"
+  },
+  "Cancel any time in Settings, in one tap. No questions.": {
+   "type": "simple",
+   "en": "Cancel any time in Settings, in one tap. No questions."
+  },
+  "Carry the laundry basket to the machine": {
+   "type": "simple",
+   "en": "Carry the laundry basket to the machine"
+  },
+  "Catch a thought before it's gone. Type or say it.": {
+   "type": "simple",
+   "en": "Catch a thought before it's gone. Type or say it."
+  },
+  "Check the fridge for the rest": {
+   "type": "simple",
+   "en": "Check the fridge for the rest"
+  },
+  "Choose what to make": {
+   "type": "simple",
+   "en": "Choose what to make"
+  },
+  "Circle what needs your answer": {
+   "type": "simple",
+   "en": "Circle what needs your answer"
+  },
+  "Clean the kitchen": {
+   "type": "simple",
+   "en": "Clean the kitchen"
+  },
+  "Clear one surface completely": {
+   "type": "simple",
+   "en": "Clear one surface completely"
+  },
+  "Clear the sink": {
+   "type": "simple",
+   "en": "Clear the sink"
+  },
+  "Close": {
+   "type": "simple",
+   "en": "Close"
+  },
+  "Continue": {
+   "type": "simple",
+   "en": "Continue"
+  },
+  "Cook the main part": {
+   "type": "simple",
+   "en": "Cook the main part"
+  },
+  "Cool down and stretch": {
+   "type": "simple",
+   "en": "Cool down and stretch"
+  },
+  "Couldn't export right now. Nothing was changed.": {
+   "type": "simple",
+   "en": "Couldn't export right now. Nothing was changed."
+  },
+  "Couldn't reach the App Store. Check your connection.": {
+   "type": "simple",
+   "en": "Couldn't reach the App Store. Check your connection."
+  },
+  "Counted on your device only. No streaks, nothing resets.": {
+   "type": "simple",
+   "en": "Counted on your device only. No streaks, nothing resets."
+  },
+  "Decide what “done for now” looks like": {
+   "type": "simple",
+   "en": "Decide what “done for now” looks like"
+  },
+  "Default session": {
+   "type": "simple",
+   "en": "Default session"
+  },
+  "Dial the number": {
+   "type": "simple",
+   "en": "Dial the number"
+  },
+  "Do one more piece": {
+   "type": "simple",
+   "en": "Do one more piece"
+  },
+  "Do only the cups first": {
+   "type": "simple",
+   "en": "Do only the cups first"
+  },
+  "Do the easiest five minutes": {
+   "type": "simple",
+   "en": "Do the easiest five minutes"
+  },
+  "Do the next small piece": {
+   "type": "simple",
+   "en": "Do the next small piece"
+  },
+  "Do the very first small piece": {
+   "type": "simple",
+   "en": "Do the very first small piece"
+  },
+  "Done": {
+   "type": "simple",
+   "en": "Done"
+  },
+  "Done. Starting was the hard part.": {
+   "type": "simple",
+   "en": "Done. Starting was the hard part."
+  },
+  "Drink some water": {
+   "type": "simple",
+   "en": "Drink some water"
+  },
+  "Easy start": {
+   "type": "simple",
+   "en": "Easy start"
+  },
+  "Energy and time": {
+   "type": "simple",
+   "en": "Energy and time"
+  },
+  "Energy it needs": {
+   "type": "simple",
+   "en": "Energy it needs"
+  },
+  "Export CSV": {
+   "type": "simple",
+   "en": "Export CSV"
+  },
+  "Export JSON": {
+   "type": "simple",
+   "en": "Export JSON"
+  },
+  "Exported.": {
+   "type": "simple",
+   "en": "Exported."
+  },
+  "Fewer steps": {
+   "type": "simple",
+   "en": "Fewer steps"
+  },
+  "Fill a water bottle": {
+   "type": "simple",
+   "en": "Fill a water bottle"
+  },
+  "Fill in the easy fields first": {
+   "type": "simple",
+   "en": "Fill in the easy fields first"
+  },
+  "Fill in what's left": {
+   "type": "simple",
+   "en": "Fill in what's left"
+  },
+  "Fill the sink or open the dishwasher": {
+   "type": "simple",
+   "en": "Fill the sink or open the dishwasher"
+  },
+  "Find the document and put it in front of you": {
+   "type": "simple",
+   "en": "Find the document and put it in front of you"
+  },
+  "Find the phone number": {
+   "type": "simple",
+   "en": "Find the phone number"
+  },
+  "First: %@": {
+   "type": "simple",
+   "en": "First: %@"
+  },
+  "Focus": {
+   "type": "simple",
+   "en": "Focus"
+  },
+  "Focus minutes per day. Rest days are normal, not gaps.": {
+   "type": "simple",
+   "en": "Focus minutes per day. Rest days are normal, not gaps."
+  },
+  "focused": {
+   "type": "simple",
+   "en": "focused"
+  },
+  "Fold just the top layer": {
+   "type": "simple",
+   "en": "Fold just the top layer"
+  },
+  "Free week ends %@.": {
+   "type": "simple",
+   "en": "Free week ends %@."
+  },
+  "Gather clothes into one pile": {
+   "type": "simple",
+   "en": "Gather clothes into one pile"
+  },
+  "Gather the numbers or papers it asks for": {
+   "type": "simple",
+   "en": "Gather the numbers or papers it asks for"
+  },
+  "Gentle reminders": {
+   "type": "simple",
+   "en": "Gentle reminders"
+  },
+  "Get unlimited with Plus": {
+   "type": "simple",
+   "en": "Get unlimited with Plus"
+  },
+  "Get what you need for it in front of you": {
+   "type": "simple",
+   "en": "Get what you need for it in front of you"
+  },
+  "Get what's on the list": {
+   "type": "simple",
+   "en": "Get what's on the list"
+  },
+  "Go to the store or open the app": {
+   "type": "simple",
+   "en": "Go to the store or open the app"
+  },
+  "Grab a bag or a box": {
+   "type": "simple",
+   "en": "Grab a bag or a box"
+  },
+  "Grab your bag and keys": {
+   "type": "simple",
+   "en": "Grab your bag and keys"
+  },
+  "Gumption": {
+   "type": "simple",
+   "en": "Gumption"
+  },
+  "Gumption couldn't open them just now. Nothing has been deleted. Try again, or restart your iPhone and open Gumption again.": {
+   "type": "simple",
+   "en": "Gumption couldn't open them just now. Nothing has been deleted. Try again, or restart your iPhone and open Gumption again."
+  },
+  "Gumption helps me actually start things. Thought you might like it.": {
+   "type": "simple",
+   "en": "Gumption helps me actually start things. Thought you might like it."
+  },
+  "Gumption Plus": {
+   "type": "simple",
+   "en": "Gumption Plus"
+  },
+  "Gumption: an idea": {
+   "type": "simple",
+   "en": "Gumption: an idea"
+  },
+  "Gumption: something I love": {
+   "type": "simple",
+   "en": "Gumption: something I love"
+  },
+  "Gumption: something's not working": {
+   "type": "simple",
+   "en": "Gumption: something's not working"
+  },
+  "Halfway. Whatever you've done so far counts.": {
+   "type": "simple",
+   "en": "Halfway. Whatever you've done so far counts."
+  },
+  "Hang or dry the clothes": {
+   "type": "simple",
+   "en": "Hang or dry the clothes"
+  },
+  "Have your calendar or documents open": {
+   "type": "simple",
+   "en": "Have your calendar or documents open"
+  },
+  "Hey, good to see you.": {
+   "type": "simple",
+   "en": "Hey, good to see you."
+  },
+  "How about just 5 minutes of": {
+   "type": "simple",
+   "en": "How about just 5 minutes of"
+  },
+  "How often": {
+   "type": "simple",
+   "en": "How often"
+  },
+  "How's your energy right now?": {
+   "type": "simple",
+   "en": "How's your energy right now?"
+  },
+  "I see you. Keep going at your pace.": {
+   "type": "simple",
+   "en": "I see you. Keep going at your pace."
+  },
+  "I'll keep you company. Start whenever you like.": {
+   "type": "simple",
+   "en": "I'll keep you company. Start whenever you like."
+  },
+  "I'm done for now": {
+   "type": "simple",
+   "en": "I'm done for now"
+  },
+  "I'm right here. Just the first bit, nothing more.": {
+   "type": "simple",
+   "en": "I'm right here. Just the first bit, nothing more."
+  },
+  "I'm stuck": {
+   "type": "simple",
+   "en": "I'm stuck"
+  },
+  "iCloud sync and backups": {
+   "type": "simple",
+   "en": "iCloud sync and backups"
+  },
+  "Ideas, if you want one": {
+   "type": "simple",
+   "en": "Ideas, if you want one"
+  },
+  "If an update can't open your data, Gumption puts the last copy back by itself.": {
+   "type": "simple",
+   "en": "If an update can't open your data, Gumption puts the last copy back by itself."
+  },
+  "If Plus isn't for you, cancel in Settings → Apple ID → Subscriptions. No hard feelings, your data stays.": {
+   "type": "simple",
+   "en": "If Plus isn't for you, cancel in Settings → Apple ID → Subscriptions. No hard feelings, your data stays."
+  },
+  "If you stop, everything you made stays yours and free.": {
+   "type": "simple",
+   "en": "If you stop, everything you made stays yours and free."
+  },
+  "If you've got a minute, I'm here to start something small with you.": {
+   "type": "simple",
+   "en": "If you've got a minute, I'm here to start something small with you."
+  },
+  "Import adds tasks, it never replaces what you have. Export is always free.": {
+   "type": "simple",
+   "en": "Import adds tasks, it never replaces what you have. Export is always free."
+  },
+  "Import from a file": {
+   "type": "simple",
+   "en": "Import from a file"
+  },
+  "Just look around": {
+   "type": "simple",
+   "en": "Just look around"
+  },
+  "Just open the…": {
+   "type": "simple",
+   "en": "Just open the…"
+  },
+  "Keep going for five more if you can": {
+   "type": "simple",
+   "en": "Keep going for five more if you can"
+  },
+  "Keep Plus and do nothing, or cancel in one tap. Your data stays either way.": {
+   "type": "simple",
+   "en": "Keep Plus and do nothing, or cancel in one tap. Your data stays either way."
+  },
+  "Later": {
+   "type": "simple",
+   "en": "Later"
+  },
+  "Let's do": {
+   "type": "simple",
+   "en": "Let's do"
+  },
+  "Let's do this together. Tiny is fine.": {
+   "type": "simple",
+   "en": "Let's do this together. Tiny is fine."
+  },
+  "Life happens. Nothing's lost: older tasks are waiting in Later, so your list feels light again.": {
+   "type": "simple",
+   "en": "Life happens. Nothing's lost: older tasks are waiting in Later, so your list feels light again."
+  },
+  "Lifetime": {
+   "type": "simple",
+   "en": "Lifetime"
+  },
+  "Listening…": {
+   "type": "simple",
+   "en": "Listening…"
+  },
+  "Load the machine": {
+   "type": "simple",
+   "en": "Load the machine"
+  },
+  "Look around and enjoy the difference": {
+   "type": "simple",
+   "en": "Look around and enjoy the difference"
+  },
+  "Look at you go.": {
+   "type": "simple",
+   "en": "Look at you go."
+  },
+  "Look outside": {
+   "type": "simple",
+   "en": "Look outside"
+  },
+  "Lots": {
+   "type": "simple",
+   "en": "Lots"
+  },
+  "Low": {
+   "type": "simple",
+   "en": "Low"
+  },
+  "Made on your iPhone with Apple Intelligence. Your task never left it.": {
+   "type": "simple",
+   "en": "Made on your iPhone with Apple Intelligence. Your task never left it."
+  },
+  "Make it tiny": {
+   "type": "simple",
+   "en": "Make it tiny"
+  },
+  "Make that phone call": {
+   "type": "simple",
+   "en": "Make that phone call"
+  },
+  "Making it tiny…": {
+   "type": "simple",
+   "en": "Making it tiny…"
+  },
+  "Manage or cancel": {
+   "type": "simple",
+   "en": "Manage or cancel"
+  },
+  "Manage subscription": {
+   "type": "simple",
+   "en": "Manage subscription"
+  },
+  "Mark done": {
+   "type": "simple",
+   "en": "Mark done"
+  },
+  "Mark not done": {
+   "type": "simple",
+   "en": "Mark not done"
+  },
+  "Mark step done": {
+   "type": "simple",
+   "en": "Mark step done"
+  },
+  "Minimize": {
+   "type": "simple",
+   "en": "Minimize"
+  },
+  "Monthly": {
+   "type": "simple",
+   "en": "Monthly"
+  },
+  "Morning": {
+   "type": "simple",
+   "en": "Morning"
+  },
+  "Move to Later": {
+   "type": "simple",
+   "en": "Move to Later"
+  },
+  "Moved “%@” to Later": {
+   "type": "simple",
+   "en": "Moved “%@” to Later"
+  },
+  "Needs lots of energy": {
+   "type": "simple",
+   "en": "Needs lots of energy"
+  },
+  "Needs some energy": {
+   "type": "simple",
+   "en": "Needs some energy"
+  },
+  "Never more than two a day, and none on a day you've already started something.": {
+   "type": "simple",
+   "en": "Never more than two a day, and none on a day you've already started something."
+  },
+  "Next": {
+   "type": "simple",
+   "en": "Next"
+  },
+  "Next step": {
+   "type": "simple",
+   "en": "Next step"
+  },
+  "Next tiny step": {
+   "type": "simple",
+   "en": "Next tiny step"
+  },
+  "Next: %@": {
+   "type": "simple",
+   "en": "Next: %@"
+  },
+  "Nice stretch of focus. Where did you get to?": {
+   "type": "simple",
+   "en": "Nice stretch of focus. Where did you get to?"
+  },
+  "Nice. That counts.": {
+   "type": "simple",
+   "en": "Nice. That counts."
+  },
+  "No ads, no selling data. Ever.": {
+   "type": "simple",
+   "en": "No ads, no selling data. Ever."
+  },
+  "No Mail app set up. Copied our address: %@": {
+   "type": "simple",
+   "en": "No Mail app set up. Copied our address: %@"
+  },
+  "No pressure. Want to do just the first bit of something?": {
+   "type": "simple",
+   "en": "No pressure. Want to do just the first bit of something?"
+  },
+  "No pressure. We're only doing this one step.": {
+   "type": "simple",
+   "en": "No pressure. We're only doing this one step."
+  },
+  "Not sure": {
+   "type": "simple",
+   "en": "Not sure"
+  },
+  "Nothing here. Everything you have is in your list.": {
+   "type": "simple",
+   "en": "Nothing here. Everything you have is in your list."
+  },
+  "of %lld min": {
+   "type": "simple",
+   "en": "of %lld min",
+   "pluralize": true
+  },
+  "Once a day": {
+   "type": "simple",
+   "en": "Once a day"
+  },
+  "One more thing off your mind.": {
+   "type": "simple",
+   "en": "One more thing off your mind."
+  },
+  "One tiny step? Your next one takes about 2 minutes.": {
+   "type": "simple",
+   "en": "One tiny step? Your next one takes about 2 minutes."
+  },
+  "Open a notes app": {
+   "type": "simple",
+   "en": "Open a notes app"
+  },
+  "Open Settings": {
+   "type": "simple",
+   "en": "Open Settings"
+  },
+  "Open the book or the file": {
+   "type": "simple",
+   "en": "Open the book or the file"
+  },
+  "Open the message": {
+   "type": "simple",
+   "en": "Open the message"
+  },
+  "Opens Gumption and picks one thing to start.": {
+   "type": "simple",
+   "en": "Opens Gumption and picks one thing to start."
+  },
+  "Or start with one of these. Tap, and we begin right away.": {
+   "type": "simple",
+   "en": "Or start with one of these. Tap, and we begin right away."
+  },
+  "Or write a smaller step": {
+   "type": "simple",
+   "en": "Or write a smaller step"
+  },
+  "Pay once, yours forever": {
+   "type": "simple",
+   "en": "Pay once, yours forever"
+  },
+  "Personal check-ins instead of the basic lines.": {
+   "type": "simple",
+   "en": "Personal check-ins instead of the basic lines."
+  },
+  "Pick for me": {
+   "type": "simple",
+   "en": "Pick for me"
+  },
+  "Pick one small section": {
+   "type": "simple",
+   "en": "Pick one small section"
+  },
+  "Pick the next section": {
+   "type": "simple",
+   "en": "Pick the next section"
+  },
+  "Pick up anything that's trash": {
+   "type": "simple",
+   "en": "Pick up anything that's trash"
+  },
+  "Picks one thing and starts the timer.": {
+   "type": "simple",
+   "en": "Picks one thing and starts the timer."
+  },
+  "Press Send": {
+   "type": "simple",
+   "en": "Press Send"
+  },
+  "Privacy": {
+   "type": "simple",
+   "en": "Privacy"
+  },
+  "Privacy policy": {
+   "type": "simple",
+   "en": "Privacy policy"
+  },
+  "Private by design": {
+   "type": "simple",
+   "en": "Private by design"
+  },
+  "Put dirty dishes in the sink": {
+   "type": "simple",
+   "en": "Put dirty dishes in the sink"
+  },
+  "Put dishes in the kitchen": {
+   "type": "simple",
+   "en": "Put dishes in the kitchen"
+  },
+  "Put five things back where they live": {
+   "type": "simple",
+   "en": "Put five things back where they live"
+  },
+  "Put on comfortable clothes": {
+   "type": "simple",
+   "en": "Put on comfortable clothes"
+  },
+  "Put things away when you're back": {
+   "type": "simple",
+   "en": "Put things away when you're back"
+  },
+  "Quick add": {
+   "type": "simple",
+   "en": "Quick add"
+  },
+  "Quick check-in: you're working on it, and that's the hard part.": {
+   "type": "simple",
+   "en": "Quick check-in: you're working on it, and that's the hard part."
+  },
+  "Rate Gumption": {
+   "type": "simple",
+   "en": "Rate Gumption"
+  },
+  "Read it back once": {
+   "type": "simple",
+   "en": "Read it back once"
+  },
+  "Read it once, no reply yet": {
+   "type": "simple",
+   "en": "Read it once, no reply yet"
+  },
+  "Read just the first page": {
+   "type": "simple",
+   "en": "Read just the first page"
+  },
+  "Read the title and headings only": {
+   "type": "simple",
+   "en": "Read the title and headings only"
+  },
+  "Ready-made steps": {
+   "type": "simple",
+   "en": "Ready-made steps"
+  },
+  "Ready-made steps for now. Apple Intelligence is still getting ready on this iPhone.": {
+   "type": "simple",
+   "en": "Ready-made steps for now. Apple Intelligence is still getting ready on this iPhone."
+  },
+  "Ready-made steps that work on any iPhone. Edit them to fit.": {
+   "type": "simple",
+   "en": "Ready-made steps that work on any iPhone. Edit them to fit."
+  },
+  "Ready-made steps. Apple Intelligence doesn't speak this language yet.": {
+   "type": "simple",
+   "en": "Ready-made steps. Apple Intelligence doesn't speak this language yet."
+  },
+  "Ready-made steps. Turn on Apple Intelligence in Settings for steps made for this exact task.": {
+   "type": "simple",
+   "en": "Ready-made steps. Turn on Apple Intelligence in Settings for steps made for this exact task."
+  },
+  "Recently deleted": {
+   "type": "simple",
+   "en": "Recently deleted"
+  },
+  "Reminders": {
+   "type": "simple",
+   "en": "Reminders"
+  },
+  "Remove": {
+   "type": "simple",
+   "en": "Remove"
+  },
+  "Remove task (you can restore it for 30 days)": {
+   "type": "simple",
+   "en": "Remove task (you can restore it for 30 days)"
+  },
+  "Removed “%@”": {
+   "type": "simple",
+   "en": "Removed “%@”"
+  },
+  "Removed tasks stay here for 30 days, with all their steps, then quietly go.": {
+   "type": "simple",
+   "en": "Removed tasks stay here for 30 days, with all their steps, then quietly go."
+  },
+  "Renews %@.": {
+   "type": "simple",
+   "en": "Renews %@."
+  },
+  "Reply to that one message": {
+   "type": "simple",
+   "en": "Reply to that one message"
+  },
+  "Reply to the landlord": {
+   "type": "simple",
+   "en": "Reply to the landlord"
+  },
+  "Rest is part of the plan.": {
+   "type": "simple",
+   "en": "Rest is part of the plan."
+  },
+  "Restore": {
+   "type": "simple",
+   "en": "Restore"
+  },
+  "Restore purchases": {
+   "type": "simple",
+   "en": "Restore purchases"
+  },
+  "Runs on your iPhone. Your tasks never leave it.": {
+   "type": "simple",
+   "en": "Runs on your iPhone. Your tasks never leave it."
+  },
+  "Safety copies on this iPhone": {
+   "type": "simple",
+   "en": "Safety copies on this iPhone"
+  },
+  "Save %lld%%": {
+   "type": "simple",
+   "en": "Save %lld%%"
+  },
+  "Saved on this iPhone only": {
+   "type": "simple",
+   "en": "Saved on this iPhone only"
+  },
+  "Say a task": {
+   "type": "simple",
+   "en": "Say a task"
+  },
+  "Say your three words": {
+   "type": "simple",
+   "en": "Say your three words"
+  },
+  "Send": {
+   "type": "simple",
+   "en": "Send"
+  },
+  "Send it or put it in an envelope": {
+   "type": "simple",
+   "en": "Send it or put it in an envelope"
+  },
+  "Set a timer for when it's done": {
+   "type": "simple",
+   "en": "Set a timer for when it's done"
+  },
+  "Set the table or grab a plate": {
+   "type": "simple",
+   "en": "Set the table or grab a plate"
+  },
+  "Settings": {
+   "type": "simple",
+   "en": "Settings"
+  },
+  "Share an idea": {
+   "type": "simple",
+   "en": "Share an idea"
+  },
+  "Share anonymous usage stats": {
+   "type": "simple",
+   "en": "Share anonymous usage stats"
+  },
+  "Sitting with you. Let's begin small.": {
+   "type": "simple",
+   "en": "Sitting with you. Let's begin small."
+  },
+  "Size": {
+   "type": "simple",
+   "en": "Size"
+  },
+  "Smaller is smart.": {
+   "type": "simple",
+   "en": "Smaller is smart."
+  },
+  "Smaller steps": {
+   "type": "simple",
+   "en": "Smaller steps"
+  },
+  "Some": {
+   "type": "simple",
+   "en": "Some"
+  },
+  "Something's not working": {
+   "type": "simple",
+   "en": "Something's not working"
+  },
+  "Sort out darks and lights": {
+   "type": "simple",
+   "en": "Sort out darks and lights"
+  },
+  "Split this step for me": {
+   "type": "simple",
+   "en": "Split this step for me"
+  },
+  "Start": {
+   "type": "simple",
+   "en": "Start"
+  },
+  "Start %@": {
+   "type": "simple",
+   "en": "Start %@"
+  },
+  "Start 5 minutes": {
+   "type": "simple",
+   "en": "Start 5 minutes"
+  },
+  "Start focusing": {
+   "type": "simple",
+   "en": "Start focusing"
+  },
+  "Start my free week": {
+   "type": "simple",
+   "en": "Start my free week"
+  },
+  "Start next step": {
+   "type": "simple",
+   "en": "Start next step"
+  },
+  "Start step %lld": {
+   "type": "simple",
+   "en": "Start step %lld"
+  },
+  "Start the stove or oven": {
+   "type": "simple",
+   "en": "Start the stove or oven"
+  },
+  "Stats help us see which screens confuse people. They never include what you write.": {
+   "type": "simple",
+   "en": "Stats help us see which screens confuse people. They never include what you write."
+  },
+  "Step": {
+   "type": "simple",
+   "en": "Step"
+  },
+  "Step %lld of %lld": {
+   "type": "simple",
+   "en": "Step %1$lld of %2$lld"
+  },
+  "Step %lld of %lld · %@": {
+   "type": "simple",
+   "en": "Step %1$lld of %2$lld · %3$@"
+  },
+  "steps": {
+   "type": "simple",
+   "en": "steps"
+  },
+  "Steps": {
+   "type": "simple",
+   "en": "Steps"
+  },
+  "Still here with you. You're doing it.": {
+   "type": "simple",
+   "en": "Still here with you. You're doing it."
+  },
+  "Stop for today, that's fine": {
+   "type": "simple",
+   "en": "Stop for today, that's fine"
+  },
+  "Stop listening": {
+   "type": "simple",
+   "en": "Stop listening"
+  },
+  "Stretch": {
+   "type": "simple",
+   "en": "Stretch"
+  },
+  "Stretch for one minute": {
+   "type": "simple",
+   "en": "Stretch for one minute"
+  },
+  "Subscribe": {
+   "type": "simple",
+   "en": "Subscribe"
+  },
+  "Supports a small, independent app": {
+   "type": "simple",
+   "en": "Supports a small, independent app"
+  },
+  "Switch to another task": {
+   "type": "simple",
+   "en": "Switch to another task"
+  },
+  "Synced with iCloud": {
+   "type": "simple",
+   "en": "Synced with iCloud"
+  },
+  "Take a %lld-minute break": {
+   "type": "simple",
+   "en": "Take a %lld-minute break",
+   "pluralize": true
+  },
+  "Take a short breather": {
+   "type": "simple",
+   "en": "Take a short breather"
+  },
+  "Take a short stretch": {
+   "type": "simple",
+   "en": "Take a short stretch"
+  },
+  "Take a slow breath": {
+   "type": "simple",
+   "en": "Take a slow breath"
+  },
+  "Take it with you": {
+   "type": "simple",
+   "en": "Take it with you"
+  },
+  "Take out everything you'll need": {
+   "type": "simple",
+   "en": "Take out everything you'll need"
+  },
+  "Talk to us": {
+   "type": "simple",
+   "en": "Talk to us"
+  },
+  "Task": {
+   "type": "simple",
+   "en": "Task"
+  },
+  "Task name": {
+   "type": "simple",
+   "en": "Task name"
+  },
+  "Tax form, first page": {
+   "type": "simple",
+   "en": "Tax form, first page"
+  },
+  "Tell a friend": {
+   "type": "simple",
+   "en": "Tell a friend"
+  },
+  "Tell us": {
+   "type": "simple",
+   "en": "Tell us"
+  },
+  "Terms": {
+   "type": "simple",
+   "en": "Terms"
+  },
+  "That file couldn't be read. Nothing was changed.": {
+   "type": "simple",
+   "en": "That file couldn't be read. Nothing was changed."
+  },
+  "That was the hard part, and you did it.": {
+   "type": "simple",
+   "en": "That was the hard part, and you did it."
+  },
+  "That's normal. Let's make it easier.": {
+   "type": "simple",
+   "en": "That's normal. Let's make it easier."
+  },
+  "That's real progress.": {
+   "type": "simple",
+   "en": "That's real progress."
+  },
+  "That's the timer. Done, or want a little longer?": {
+   "type": "simple",
+   "en": "That's the timer. Done, or want a little longer?"
+  },
+  "The purchase didn't go through. You weren't charged.": {
+   "type": "simple",
+   "en": "The purchase didn't go through. You weren't charged."
+  },
+  "The timer, your tasks and your data are free forever. Plus gives you unlimited help from your AI buddy.": {
+   "type": "simple",
+   "en": "The timer, your tasks and your data are free forever. Plus gives you unlimited help from your AI buddy."
+  },
+  "Then everything else": {
+   "type": "simple",
+   "en": "Then everything else"
+  },
+  "Then the plates": {
+   "type": "simple",
+   "en": "Then the plates"
+  },
+  "Things you set aside. They wait here quietly, as long as you like.": {
+   "type": "simple",
+   "en": "Things you set aside. They wait here quietly, as long as you like."
+  },
+  "Tidy one small surface": {
+   "type": "simple",
+   "en": "Tidy one small surface"
+  },
+  "Time's up. How did that go?": {
+   "type": "simple",
+   "en": "Time's up. How did that go?"
+  },
+  "tiny steps done": {
+   "type": "simple",
+   "en": "tiny steps done"
+  },
+  "total focus": {
+   "type": "simple",
+   "en": "total focus"
+  },
+  "Try again": {
+   "type": "simple",
+   "en": "Try again"
+  },
+  "Try Gumption Plus": {
+   "type": "simple",
+   "en": "Try Gumption Plus"
+  },
+  "Turn on Apple Intelligence in iPhone Settings for steps made for each task.": {
+   "type": "simple",
+   "en": "Turn on Apple Intelligence in iPhone Settings for steps made for each task."
+  },
+  "Turn on iCloud in Settings to keep a copy and get it back after a reinstall.": {
+   "type": "simple",
+   "en": "Turn on iCloud in Settings to keep a copy and get it back after a reinstall."
+  },
+  "Turn on some music": {
+   "type": "simple",
+   "en": "Turn on some music"
+  },
+  "Turn on the microphone and speech recognition for Gumption in Settings.": {
+   "type": "simple",
+   "en": "Turn on the microphone and speech recognition for Gumption in Settings."
+  },
+  "Twice a day": {
+   "type": "simple",
+   "en": "Twice a day"
+  },
+  "Type a task": {
+   "type": "simple",
+   "en": "Type a task"
+  },
+  "Type or say it…": {
+   "type": "simple",
+   "en": "Type or say it…"
+  },
+  "Undo": {
+   "type": "simple",
+   "en": "Undo"
+  },
+  "Unlimited AI breakdowns": {
+   "type": "simple",
+   "en": "Unlimited AI breakdowns"
+  },
+  "Unlimited AI help.": {
+   "type": "simple",
+   "en": "Unlimited AI help."
+  },
+  "Unlimited AI help. First week free.": {
+   "type": "simple",
+   "en": "Unlimited AI help. First week free."
+  },
+  "Unlimited breakdowns and buddy.": {
+   "type": "simple",
+   "en": "Unlimited breakdowns and buddy."
+  },
+  "Use these steps": {
+   "type": "simple",
+   "en": "Use these steps"
+  },
+  "Version": {
+   "type": "simple",
+   "en": "Version"
+  },
+  "Waiting for approval. You'll get Plus as soon as it's approved.": {
+   "type": "simple",
+   "en": "Waiting for approval. You'll get Plus as soon as it's approved."
+  },
+  "Wash and chop one thing": {
+   "type": "simple",
+   "en": "Wash and chop one thing"
+  },
+  "Water the plants": {
+   "type": "simple",
+   "en": "Water the plants"
+  },
+  "We'll add your iPhone model, iOS and app version, so we can help faster. Never your tasks.": {
+   "type": "simple",
+   "en": "We'll add your iPhone model, iOS and app version, so we can help faster. Never your tasks."
+  },
+  "We'll plan what to say first": {
+   "type": "simple",
+   "en": "We'll plan what to say first"
+  },
+  "We'll remind you 2 days before the free week ends.": {
+   "type": "simple",
+   "en": "We'll remind you 2 days before the free week ends."
+  },
+  "We'll start with the tiniest first step.": {
+   "type": "simple",
+   "en": "We'll start with the tiniest first step."
+  },
+  "What do you like?": {
+   "type": "simple",
+   "en": "What do you like?"
+  },
+  "What happened? What did you expect instead?": {
+   "type": "simple",
+   "en": "What happened? What did you expect instead?"
+  },
+  "What would make starting easier for you?": {
+   "type": "simple",
+   "en": "What would make starting easier for you?"
+  },
+  "What's one thing you've been putting off?": {
+   "type": "simple",
+   "en": "What's one thing you've been putting off?"
+  },
+  "What's one thing?": {
+   "type": "simple",
+   "en": "What's one thing?"
+  },
+  "What's the task?": {
+   "type": "simple",
+   "en": "What's the task?"
+  },
+  "What's the tiniest part of “%@”?": {
+   "type": "simple",
+   "en": "What's the tiniest part of “%@”?"
+  },
+  "Whenever you're ready: one step, two minutes, together.": {
+   "type": "simple",
+   "en": "Whenever you're ready: one step, two minutes, together."
+  },
+  "Wipe the counter once": {
+   "type": "simple",
+   "en": "Wipe the counter once"
+  },
+  "Work on that section": {
+   "type": "simple",
+   "en": "Work on that section"
+  },
+  "Works on every iPhone. Newer iPhones also get Apple Intelligence.": {
+   "type": "simple",
+   "en": "Works on every iPhone. Newer iPhones also get Apple Intelligence."
+  },
+  "Write down what was agreed": {
+   "type": "simple",
+   "en": "Write down what was agreed"
+  },
+  "Write down what you want to say in three words": {
+   "type": "simple",
+   "en": "Write down what you want to say in three words"
+  },
+  "Write down where you stopped": {
+   "type": "simple",
+   "en": "Write down where you stopped"
+  },
+  "Write one line about what you learned": {
+   "type": "simple",
+   "en": "Write one line about what you learned"
+  },
+  "Write one sentence: the main point": {
+   "type": "simple",
+   "en": "Write one sentence: the main point"
+  },
+  "Write the three things you need most": {
+   "type": "simple",
+   "en": "Write the three things you need most"
+  },
+  "Yearly": {
+   "type": "simple",
+   "en": "Yearly"
+  },
+  "You have Plus. Thank you!": {
+   "type": "simple",
+   "en": "You have Plus. Thank you!"
+  },
+  "You started %lld things this week. Starting is the skill, and you're practicing it.": {
+   "type": "simple",
+   "en": "You started %lld things this week. Starting is the skill, and you're practicing it.",
+   "pluralize": true
+  },
+  "You started 1 thing this week. Starting is the skill.": {
+   "type": "simple",
+   "en": "You started 1 thing this week. Starting is the skill."
+  },
+  "You've used today's 3 free breakdowns": {
+   "type": "simple",
+   "en": "You've used today's 3 free breakdowns"
+  },
+  "You've used today's free AI breakdowns, so these are ready-made steps.": {
+   "type": "simple",
+   "en": "You've used today's free AI breakdowns, so these are ready-made steps."
+  },
+  "Your buddy can stay all day with Plus": {
+   "type": "simple",
+   "en": "Your buddy can stay all day with Plus"
+  },
+  "Your buddy in every session": {
+   "type": "simple",
+   "en": "Your buddy in every session"
+  },
+  "Your data": {
+   "type": "simple",
+   "en": "Your data"
+  },
+  "Your free week ends %@.": {
+   "type": "simple",
+   "en": "Your free week ends %@."
+  },
+  "Your free week ends in 2 days": {
+   "type": "simple",
+   "en": "Your free week ends in 2 days"
+  },
+  "Your one next tiny step. Tap to start.": {
+   "type": "simple",
+   "en": "Your one next tiny step. Tap to start."
+  },
+  "Your progress on this step is saved.": {
+   "type": "simple",
+   "en": "Your progress on this step is saved."
+  },
+  "Your tasks are safe": {
+   "type": "simple",
+   "en": "Your tasks are safe"
+  },
+  "Your week": {
+   "type": "simple",
+   "en": "Your week"
+  },
+  "Yours forever. Thank you!": {
+   "type": "simple",
+   "en": "Yours forever. Thank you!"
+  }
+ },
+ "extra": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "Gumption listens only while you hold the mic button, to type your task for you.",
+   "NSSpeechRecognitionUsageDescription": "Your words are turned into text on your iPhone to add a task."
+  },
+  "AppShortcuts": {
+   "Add a task in ${applicationName}": "Add a task in ${applicationName}",
+   "Add to ${applicationName}": "Add to ${applicationName}",
+   "Pick for me in ${applicationName}": "Pick for me in ${applicationName}",
+   "Start focusing with ${applicationName}": "Start focusing with ${applicationName}"
+  }
+ }
+}

@@ -26,3 +26,7 @@ Gumption/Resources/Info.plist
 Gumption/Resources/Gumption.entitlements
 GumptionWidgets/Info.plist
 GumptionWidgets/GumptionWidgets.entitlements
+
+# Firebase config is added only for App Store builds
+Gumption/Resources/GoogleService-Info.plist
+tools/analytics/GoogleService-Info.plist

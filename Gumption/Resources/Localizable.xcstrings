@@ -1,31 +1,32 @@
 {
   "sourceLanguage": "en",
-  "version": "1.0",
   "strings": {
+    "%@ a month": {},
+    "%@ a year (%@/mo)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ a year (%2$@/mo)"
+          }
+        }
+      }
+    },
+    "%@ left": {},
+    "%@: done.": {},
+    "%lld": {},
+    "%lld free breakdowns left today.": {},
+    "%lld min": {},
+    "%lld min today": {},
+    "%lld minutes on ": {},
     "%lld steps · %lld days left": {
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@steps@ · %#@days@"
+          },
           "substitutions": {
-            "steps": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg step"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg steps"
-                    }
-                  }
-                }
-              }
-            },
             "days": {
               "argNum": 2,
               "formatSpecifier": "lld",
@@ -45,11 +46,27 @@
                   }
                 }
               }
+            },
+            "steps": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg step"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg steps"
+                    }
+                  }
+                }
+              }
             }
-          },
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@steps@ · %#@days@"
           }
         }
       }
@@ -76,9 +93,42 @@
         }
       }
     },
+    "+ Add a step": {},
+    "2 minutes, tops": {},
+    "5 more minutes": {},
+    "7 days free, then %@ a month": {},
+    "7 days free, then %@ a year (%@/mo)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "7 days free, then %1$@ a year (%2$@/mo)"
+          }
+        }
+      }
+    },
+    "A copy is made automatically before every update.": {},
+    "A desk, a shelf, a chair": {},
+    "A quiet week. Whenever you're ready, one tiny step is enough.": {},
+    "A real person reads every message.": {},
+    "A small start counts. Tap to begin with me.": {},
+    "AI help": {},
+    "About how long?": {},
+    "Add": {},
+    "Add AI steps": {},
+    "Add a greeting and a sign-off": {},
+    "Add a task": {},
+    "Add a task by voice": {},
+    "Add by voice": {},
+    "Add detergent and press Start": {},
+    "Add one thing": {},
     "Added %lld tasks. %lld were already here.": {
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@added@ %#@skipped@"
+          },
           "substitutions": {
             "added": {
               "argNum": 1,
@@ -120,13 +170,358 @@
                 }
               }
             }
-          },
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@added@ %#@skipped@"
           }
         }
       }
-    }
-  }
+    },
+    "Added. Start whenever you're ready.": {},
+    "Adds a task to Gumption.": {},
+    "Afternoon": {},
+    "Another one": {},
+    "Any task, as tiny as you need, any time.": {},
+    "Apple Intelligence doesn't support this language yet.": {},
+    "Apple Intelligence is on": {},
+    "Apple Intelligence is still getting ready on this iPhone.": {},
+    "Archive it so it's off your mind": {},
+    "Back to: %@": {},
+    "Before an update": {},
+    "Book the dentist": {},
+    "Break": {},
+    "Break it down": {},
+    "Break it down into tiny steps": {},
+    "Break length": {},
+    "Break · your step is paused and saved": {},
+    "Break · your step is saved": {},
+    "Breakdowns and the buddy run on your iPhone. Your tasks are never sent anywhere.": {},
+    "Breaks this task into small steps": {},
+    "Bring back": {},
+    "Buddy: %@": {},
+    "Buy for %@": {},
+    "Cancel": {},
+    "Cancel any time in Settings, in one tap. No questions.": {},
+    "Carry the laundry basket to the machine": {},
+    "Catch a thought before it's gone. Type or say it.": {},
+    "Check the fridge for the rest": {},
+    "Choose what to make": {},
+    "Circle what needs your answer": {},
+    "Clean the kitchen": {},
+    "Clear one surface completely": {},
+    "Clear the sink": {},
+    "Close": {},
+    "Continue": {},
+    "Cook the main part": {},
+    "Cool down and stretch": {},
+    "Couldn't export right now. Nothing was changed.": {},
+    "Couldn't reach the App Store. Check your connection.": {},
+    "Counted on your device only. No streaks, nothing resets.": {},
+    "Decide what “done for now” looks like": {},
+    "Default session": {},
+    "Dial the number": {},
+    "Do one more piece": {},
+    "Do only the cups first": {},
+    "Do the easiest five minutes": {},
+    "Do the next small piece": {},
+    "Do the very first small piece": {},
+    "Done": {},
+    "Done. Starting was the hard part.": {},
+    "Drink some water": {},
+    "Easy start": {},
+    "Energy and time": {},
+    "Energy it needs": {},
+    "Export CSV": {},
+    "Export JSON": {},
+    "Exported.": {},
+    "Fewer steps": {},
+    "Fill a water bottle": {},
+    "Fill in the easy fields first": {},
+    "Fill in what's left": {},
+    "Fill the sink or open the dishwasher": {},
+    "Find the document and put it in front of you": {},
+    "Find the phone number": {},
+    "First: %@": {},
+    "Focus": {},
+    "Focus minutes per day. Rest days are normal, not gaps.": {},
+    "Fold just the top layer": {},
+    "Free week ends %@.": {},
+    "Gather clothes into one pile": {},
+    "Gather the numbers or papers it asks for": {},
+    "Gentle reminders": {},
+    "Get unlimited with Plus": {},
+    "Get what you need for it in front of you": {},
+    "Get what's on the list": {},
+    "Go to the store or open the app": {},
+    "Grab a bag or a box": {},
+    "Grab your bag and keys": {},
+    "Gumption": {},
+    "Gumption Plus": {},
+    "Gumption couldn't open them just now. Nothing has been deleted. Try again, or restart your iPhone and open Gumption again.": {},
+    "Gumption helps me actually start things. Thought you might like it.": {},
+    "Gumption: an idea": {},
+    "Gumption: something I love": {},
+    "Gumption: something's not working": {},
+    "Halfway. Whatever you've done so far counts.": {},
+    "Hang or dry the clothes": {},
+    "Have your calendar or documents open": {},
+    "Hey, good to see you.": {},
+    "How about just 5 minutes of": {},
+    "How often": {},
+    "How's your energy right now?": {},
+    "I see you. Keep going at your pace.": {},
+    "I'll keep you company. Start whenever you like.": {},
+    "I'm done for now": {},
+    "I'm right here. Just the first bit, nothing more.": {},
+    "I'm stuck": {},
+    "Ideas, if you want one": {},
+    "If Plus isn't for you, cancel in Settings → Apple ID → Subscriptions. No hard feelings, your data stays.": {},
+    "If an update can't open your data, Gumption puts the last copy back by itself.": {},
+    "If you stop, everything you made stays yours and free.": {},
+    "If you've got a minute, I'm here to start something small with you.": {},
+    "Import adds tasks, it never replaces what you have. Export is always free.": {},
+    "Import from a file": {},
+    "Just look around": {},
+    "Just open the…": {},
+    "Keep Plus and do nothing, or cancel in one tap. Your data stays either way.": {},
+    "Keep going for five more if you can": {},
+    "Later": {},
+    "Let's do": {},
+    "Let's do this together. Tiny is fine.": {},
+    "Life happens. Nothing's lost: older tasks are waiting in Later, so your list feels light again.": {},
+    "Lifetime": {},
+    "Listening…": {},
+    "Load the machine": {},
+    "Look around and enjoy the difference": {},
+    "Look at you go.": {},
+    "Look outside": {},
+    "Lots": {},
+    "Low": {},
+    "Made on your iPhone with Apple Intelligence. Your task never left it.": {},
+    "Make it tiny": {},
+    "Make that phone call": {},
+    "Making it tiny…": {},
+    "Manage or cancel": {},
+    "Manage subscription": {},
+    "Mark done": {},
+    "Mark not done": {},
+    "Mark step done": {},
+    "Minimize": {},
+    "Monthly": {},
+    "Morning": {},
+    "Move to Later": {},
+    "Moved “%@” to Later": {},
+    "Needs lots of energy": {},
+    "Needs some energy": {},
+    "Never more than two a day, and none on a day you've already started something.": {},
+    "Next": {},
+    "Next step": {},
+    "Next tiny step": {},
+    "Next: %@": {},
+    "Nice stretch of focus. Where did you get to?": {},
+    "Nice. That counts.": {},
+    "No Mail app set up. Copied our address: %@": {},
+    "No ads, no selling data. Ever.": {},
+    "No pressure. Want to do just the first bit of something?": {},
+    "No pressure. We're only doing this one step.": {},
+    "Not sure": {},
+    "Nothing here. Everything you have is in your list.": {},
+    "Once a day": {},
+    "One more thing off your mind.": {},
+    "One tiny step? Your next one takes about 2 minutes.": {},
+    "Open Settings": {},
+    "Open a notes app": {},
+    "Open the book or the file": {},
+    "Open the message": {},
+    "Opens Gumption and picks one thing to start.": {},
+    "Or start with one of these. Tap, and we begin right away.": {},
+    "Or write a smaller step": {},
+    "Pay once, yours forever": {},
+    "Personal check-ins instead of the basic lines.": {},
+    "Pick for me": {},
+    "Pick one small section": {},
+    "Pick the next section": {},
+    "Pick up anything that's trash": {},
+    "Picks one thing and starts the timer.": {},
+    "Press Send": {},
+    "Privacy": {},
+    "Privacy policy": {},
+    "Private by design": {},
+    "Put dirty dishes in the sink": {},
+    "Put dishes in the kitchen": {},
+    "Put five things back where they live": {},
+    "Put on comfortable clothes": {},
+    "Put things away when you're back": {},
+    "Quick add": {},
+    "Quick check-in: you're working on it, and that's the hard part.": {},
+    "Rate Gumption": {},
+    "Read it back once": {},
+    "Read it once, no reply yet": {},
+    "Read just the first page": {},
+    "Read the title and headings only": {},
+    "Ready-made steps": {},
+    "Ready-made steps for now. Apple Intelligence is still getting ready on this iPhone.": {},
+    "Ready-made steps that work on any iPhone. Edit them to fit.": {},
+    "Ready-made steps. Apple Intelligence doesn't speak this language yet.": {},
+    "Ready-made steps. Turn on Apple Intelligence in Settings for steps made for this exact task.": {},
+    "Recently deleted": {},
+    "Reminders": {},
+    "Remove": {},
+    "Remove task (you can restore it for 30 days)": {},
+    "Removed tasks stay here for 30 days, with all their steps, then quietly go.": {},
+    "Removed “%@”": {},
+    "Renews %@.": {},
+    "Reply to that one message": {},
+    "Reply to the landlord": {},
+    "Rest is part of the plan.": {},
+    "Restore": {},
+    "Restore purchases": {},
+    "Runs on your iPhone. Your tasks never leave it.": {},
+    "Safety copies on this iPhone": {},
+    "Save %lld%%": {},
+    "Saved on this iPhone only": {},
+    "Say a task": {},
+    "Say your three words": {},
+    "Send": {},
+    "Send it or put it in an envelope": {},
+    "Set a timer for when it's done": {},
+    "Set the table or grab a plate": {},
+    "Settings": {},
+    "Share an idea": {},
+    "Share anonymous usage stats": {},
+    "Sitting with you. Let's begin small.": {},
+    "Size": {},
+    "Smaller is smart.": {},
+    "Smaller steps": {},
+    "Some": {},
+    "Something's not working": {},
+    "Sort out darks and lights": {},
+    "Split this step for me": {},
+    "Start": {},
+    "Start %@": {},
+    "Start 5 minutes": {},
+    "Start focusing": {},
+    "Start my free week": {},
+    "Start next step": {},
+    "Start step %lld": {},
+    "Start the stove or oven": {},
+    "Stats help us see which screens confuse people. They never include what you write.": {},
+    "Step": {},
+    "Step %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Step %1$lld of %2$lld · %3$@"
+          }
+        }
+      }
+    },
+    "Steps": {},
+    "Still here with you. You're doing it.": {},
+    "Stop for today, that's fine": {},
+    "Stop listening": {},
+    "Stretch": {},
+    "Stretch for one minute": {},
+    "Subscribe": {},
+    "Supports a small, independent app": {},
+    "Switch to another task": {},
+    "Synced with iCloud": {},
+    "Take a %lld-minute break": {},
+    "Take a short breather": {},
+    "Take a short stretch": {},
+    "Take a slow breath": {},
+    "Take it with you": {},
+    "Take out everything you'll need": {},
+    "Talk to us": {},
+    "Task": {},
+    "Task name": {},
+    "Tax form, first page": {},
+    "Tell a friend": {},
+    "Tell us": {},
+    "Terms": {},
+    "That file couldn't be read. Nothing was changed.": {},
+    "That was the hard part, and you did it.": {},
+    "That's normal. Let's make it easier.": {},
+    "That's real progress.": {},
+    "That's the timer. Done, or want a little longer?": {},
+    "The purchase didn't go through. You weren't charged.": {},
+    "The timer, your tasks and your data are free forever. Plus gives you unlimited help from your AI buddy.": {},
+    "Then everything else": {},
+    "Then the plates": {},
+    "Things you set aside. They wait here quietly, as long as you like.": {},
+    "Tidy one small surface": {},
+    "Time's up. How did that go?": {},
+    "Try Gumption Plus": {},
+    "Try again": {},
+    "Turn on Apple Intelligence in iPhone Settings for steps made for each task.": {},
+    "Turn on iCloud in Settings to keep a copy and get it back after a reinstall.": {},
+    "Turn on some music": {},
+    "Turn on the microphone and speech recognition for Gumption in Settings.": {},
+    "Twice a day": {},
+    "Type a task": {},
+    "Type or say it…": {},
+    "Undo": {},
+    "Unlimited AI breakdowns": {},
+    "Unlimited AI help.": {},
+    "Unlimited AI help. First week free.": {},
+    "Unlimited breakdowns and buddy.": {},
+    "Use these steps": {},
+    "Version": {},
+    "Waiting for approval. You'll get Plus as soon as it's approved.": {},
+    "Wash and chop one thing": {},
+    "Water the plants": {},
+    "We'll add your iPhone model, iOS and app version, so we can help faster. Never your tasks.": {},
+    "We'll plan what to say first": {},
+    "We'll remind you 2 days before the free week ends.": {},
+    "We'll start with the tiniest first step.": {},
+    "What do you like?": {},
+    "What happened? What did you expect instead?": {},
+    "What would make starting easier for you?": {},
+    "What's one thing you've been putting off?": {},
+    "What's one thing?": {},
+    "What's the task?": {},
+    "What's the tiniest part of “%@”?": {},
+    "Whenever you're ready: one step, two minutes, together.": {},
+    "Wipe the counter once": {},
+    "Work on that section": {},
+    "Works on every iPhone. Newer iPhones also get Apple Intelligence.": {},
+    "Write down what was agreed": {},
+    "Write down what you want to say in three words": {},
+    "Write down where you stopped": {},
+    "Write one line about what you learned": {},
+    "Write one sentence: the main point": {},
+    "Write the three things you need most": {},
+    "Yearly": {},
+    "You have Plus. Thank you!": {},
+    "You started %lld things this week. Starting is the skill, and you're practicing it.": {},
+    "You started 1 thing this week. Starting is the skill.": {},
+    "You've used today's 3 free breakdowns": {},
+    "You've used today's free AI breakdowns, so these are ready-made steps.": {},
+    "Your buddy can stay all day with Plus": {},
+    "Your buddy in every session": {},
+    "Your data": {},
+    "Your free week ends %@.": {},
+    "Your free week ends in 2 days": {},
+    "Your one next tiny step. Tap to start.": {},
+    "Your progress on this step is saved.": {},
+    "Your tasks are safe": {},
+    "Your week": {},
+    "Yours forever. Thank you!": {},
+    "focused": {},
+    "iCloud sync and backups": {},
+    "of %lld min": {},
+    "steps": {},
+    "tiny steps done": {},
+    "total focus": {},
+    "~%lld min": {}
+  },
+  "version": "1.0"
 }
