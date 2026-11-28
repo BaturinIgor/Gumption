@@ -8,28 +8,117 @@ extension Color {
             blue: Double(hex & 0xFF) / 255
         )
     }
+
+    /// A color that follows Light and Dark Mode.
+    init(_ swatch: Swatch) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(hex: traits.userInterfaceStyle == .dark ? swatch.dark : swatch.light)
+        })
+    }
 }
 
-/// Palette from the mockups. No red anywhere: status colors are amber (praise) and green (saved).
-enum Palette {
-    static let background = Color(hex: 0xF4F5FA)
-    static let surface = Color.white
-    static let ink = Color(hex: 0x171A26)
-    static let muted = Color(hex: 0x5B6070)
-    static let accent = Color(hex: 0x4F46E5)
-    static let accentSoft = Color(hex: 0xE8E7FD)
-    static let accentInk = Color(hex: 0x2E2A9E)
-    static let praise = Color(hex: 0xF5A524)
-    static let praiseSoft = Color(hex: 0xFDF0D8)
-    static let saved = Color(hex: 0x1F9D6B)
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                  green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255,
+                  alpha: 1)
+    }
+}
 
-    // Dark focus theme
-    static let focusBackground = Color(hex: 0x14162B)
-    static let focusSurface = Color(hex: 0x23264A)
-    static let focusRing = Color(hex: 0x8B86FF)
-    static let focusMuted = Color(hex: 0xB4B8D0)
-    static let breakRing = Color(hex: 0x7FD1B0)
-    static let focusText = Color(hex: 0xF4F5FA)
+/// One color token: its value in Light and in Dark Mode.
+struct Swatch: Equatable {
+    let light: UInt32
+    let dark: UInt32
+
+    init(_ light: UInt32, dark: UInt32) {
+        self.light = light
+        self.dark = dark
+    }
+
+    /// Same value in both modes (the focus screen is always dark).
+    init(fixed: UInt32) {
+        self.init(fixed, dark: fixed)
+    }
+}
+
+/// Gumption's palette. The rules behind it:
+///
+/// - Calm, low-arousal base: warm off-white instead of pure white, deep blue-black instead of
+///   pure black, so long sessions don't glare and Dark Mode doesn't smear (no #000 / #FFF fields).
+/// - One action color (indigo). Everything you can tap to start is indigo; nothing else is.
+/// - No red anywhere, no red-adjacent "warning" orange: an ADHD brain reads red as failure.
+///   Praise is a warm amber, "saved" is a calm green, attention is amber, never red.
+/// - Every text/background pair meets WCAG 2.2 AA (4.5:1, large text 3:1); `PaletteTests` checks it.
+/// - Fills that carry text get an explicit `on…` color, so contrast holds in both modes.
+enum Palette {
+    enum Token {
+        static let background = Swatch(0xF7F6F2, dark: 0x0F1017)
+        static let surface = Swatch(0xFFFFFF, dark: 0x1A1C26)
+        static let surfaceMuted = Swatch(0xEFEEE9, dark: 0x242733)
+        static let ink = Swatch(0x1A1B24, dark: 0xF1F1F6)
+        static let muted = Swatch(0x585C6B, dark: 0xA4A8B8)
+        static let accent = Swatch(0x4F46E5, dark: 0x8C87FF)
+        static let onAccent = Swatch(0xFFFFFF, dark: 0x13113A)
+        static let accentSoft = Swatch(0xEAE9FD, dark: 0x262457)
+        static let accentInk = Swatch(0x3730A3, dark: 0xCFCCFF)
+        static let praise = Swatch(0xF5A524, dark: 0xFFC15C)
+        static let praiseSoft = Swatch(0xFDF1DA, dark: 0x3A2E14)
+        static let praiseInk = Swatch(0x8A5300, dark: 0xFFD08A)
+        static let saved = Swatch(0x0F7350, dark: 0x52D1A2)
+        static let savedSoft = Swatch(0xDDF3EA, dark: 0x143428)
+
+        static let focusBackground = Swatch(fixed: 0x13152A)
+        static let focusSurface = Swatch(fixed: 0x24274A)
+        static let focusRing = Swatch(fixed: 0x8C87FF)
+        static let onFocusRing = Swatch(fixed: 0x13152A)
+        static let focusMuted = Swatch(fixed: 0xB4B8D0)
+        static let focusPraise = Swatch(fixed: 0xFFC15C)
+        static let breakRing = Swatch(fixed: 0x7FD1B0)
+        static let focusText = Swatch(fixed: 0xF4F5FA)
+    }
+
+    static let background = Color(Token.background)
+    static let surface = Color(Token.surface)
+    static let surfaceMuted = Color(Token.surfaceMuted)
+    static let ink = Color(Token.ink)
+    static let muted = Color(Token.muted)
+    static let accent = Color(Token.accent)
+    static let onAccent = Color(Token.onAccent)
+    static let accentSoft = Color(Token.accentSoft)
+    static let accentInk = Color(Token.accentInk)
+    /// Icons and fills only. For praise text use `praiseInk`.
+    static let praise = Color(Token.praise)
+    static let praiseSoft = Color(Token.praiseSoft)
+    static let praiseInk = Color(Token.praiseInk)
+    static let saved = Color(Token.saved)
+    static let savedSoft = Color(Token.savedSoft)
+
+    // Focus and break screens are always dark: less visual noise, the timer is the brightest thing.
+    static let focusBackground = Color(Token.focusBackground)
+    static let focusSurface = Color(Token.focusSurface)
+    static let focusRing = Color(Token.focusRing)
+    static let onFocusRing = Color(Token.onFocusRing)
+    static let focusMuted = Color(Token.focusMuted)
+    static let focusPraise = Color(Token.focusPraise)
+    static let breakRing = Color(Token.breakRing)
+    static let focusText = Color(Token.focusText)
+}
+
+/// WCAG 2.x contrast math, used by tests to keep the palette accessible.
+enum Contrast {
+    static func luminance(_ hex: UInt32) -> Double {
+        func channel(_ value: UInt32) -> Double {
+            let c = Double(value) / 255
+            return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel((hex >> 16) & 0xFF) + 0.7152 * channel((hex >> 8) & 0xFF) + 0.0722 * channel(hex & 0xFF)
+    }
+
+    static func ratio(_ a: UInt32, _ b: UInt32) -> Double {
+        let (l1, l2) = (luminance(a), luminance(b))
+        return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    }
 }
 
 enum AppSettings {
@@ -41,7 +130,7 @@ enum AppSettings {
 
 struct PrimaryButtonStyle: ButtonStyle {
     var tint: Color = Palette.accent
-    var foreground: Color = .white
+    var foreground: Color = Palette.onAccent
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

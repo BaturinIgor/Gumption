@@ -90,7 +90,7 @@ struct FocusView: View {
 
             Text(praise ?? String(localized: "I'm right here. Tap Done when you're through."))
                 .font(.callout)
-                .foregroundStyle(praise == nil ? Palette.focusMuted : Palette.praise)
+                .foregroundStyle(praise == nil ? Palette.focusMuted : Palette.focusPraise)
                 .multilineTextAlignment(.center)
 
             Spacer()
@@ -99,7 +99,7 @@ struct FocusView: View {
                 Button("I'm stuck") { showStuck = true }
                     .buttonStyle(PrimaryButtonStyle(tint: Palette.focusSurface, foreground: Palette.focusText))
                 Button("Done", action: markDone)
-                    .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.focusBackground))
+                    .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.onFocusRing))
             }
         }
         .padding(24)
@@ -270,7 +270,7 @@ struct BreakView: View {
             Spacer()
 
             Button("Back to: \(stepText)", action: onResume)
-                .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.focusBackground))
+                .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.onFocusRing))
                 .lineLimit(1)
             Button("Stop for today, that's fine", action: onStop)
                 .font(.callout.weight(.semibold))

@@ -23,9 +23,9 @@ struct DataView: View {
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: iCloudAvailable ? "checkmark.icloud" : "icloud.slash")
                         .font(.title2)
-                        .foregroundStyle(iCloudAvailable ? Palette.saved : Palette.praise)
+                        .foregroundStyle(iCloudAvailable ? Palette.saved : Palette.praiseInk)
                         .frame(width: 44, height: 44)
-                        .background((iCloudAvailable ? Palette.saved : Palette.praise).opacity(0.15), in: Circle())
+                        .background(iCloudAvailable ? Palette.savedSoft : Palette.praiseSoft, in: Circle())
                     VStack(alignment: .leading, spacing: 4) {
                         Text(iCloudAvailable ? String(localized: "Synced with iCloud") : String(localized: "Saved on this iPhone only"))
                             .font(.system(.headline, design: .rounded, weight: .heavy))

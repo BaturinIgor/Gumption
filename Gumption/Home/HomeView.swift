@@ -29,7 +29,7 @@ struct HomeView: View {
                             .font(.title3.weight(.bold))
                             .frame(width: 52, height: 52)
                             .background(Palette.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.onAccent)
                     }
                     .accessibilityLabel("Add")
                     .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -68,10 +68,10 @@ struct HomeView: View {
                             .font(.callout.weight(.bold))
                             .padding(.horizontal, 14).frame(height: 40)
                             .background(Palette.focusRing, in: RoundedRectangle(cornerRadius: 12))
-                            .foregroundStyle(Palette.focusBackground)
+                            .foregroundStyle(Palette.onFocusRing)
                     }
                     .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
-                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Palette.focusBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
