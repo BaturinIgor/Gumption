@@ -1,0 +1,57 @@
+{
+  "appPolicies" : { "eula" : "", "policies" : [ { "locale" : "en_US", "policyText" : "", "policyURL" : "" } ] },
+  "identifier" : "5C1E7B0A",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "89.99",
+      "familyShareable" : true,
+      "internalID" : "6740000003",
+      "localizations" : [ { "description" : "Gumption Plus forever. Pay once.", "displayName" : "Plus Lifetime", "locale" : "en_US" } ],
+      "productID" : "app.gumption.plus.lifetime",
+      "referenceName" : "Plus Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_applicationInternalID" : "6740000000", "_developerTeamID" : "", "_failTransactionsEnabled" : false, "_locale" : "en_US", "_storefront" : "USA", "_storeKitErrors" : [ ] },
+  "subscriptionGroups" : [
+    {
+      "id" : "21500000",
+      "localizations" : [ { "description" : "Unlimited AI help", "displayName" : "Gumption Plus", "locale" : "en_US" } ],
+      "name" : "gumption_plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [ ], "codeOffers" : [ ],
+          "displayPrice" : "39.99",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "6740000002",
+          "introductoryOffer" : { "internalID" : "6740000012", "paymentMode" : "free", "subscriptionPeriod" : "P1W" },
+          "localizations" : [ { "description" : "Unlimited AI breakdowns and buddy", "displayName" : "Plus Yearly", "locale" : "en_US" } ],
+          "productID" : "app.gumption.plus.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Plus Yearly",
+          "subscriptionGroupID" : "21500000",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [ ]
+        },
+        {
+          "adHocOffers" : [ ], "codeOffers" : [ ],
+          "displayPrice" : "5.99",
+          "familyShareable" : true,
+          "groupNumber" : 2,
+          "internalID" : "6740000001",
+          "introductoryOffer" : { "internalID" : "6740000011", "paymentMode" : "free", "subscriptionPeriod" : "P1W" },
+          "localizations" : [ { "description" : "Unlimited AI breakdowns and buddy", "displayName" : "Plus Monthly", "locale" : "en_US" } ],
+          "productID" : "app.gumption.plus.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Plus Monthly",
+          "subscriptionGroupID" : "21500000",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [ ]
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}

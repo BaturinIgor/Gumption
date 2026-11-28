@@ -48,10 +48,16 @@ enum Persistence {
         return "\(short)(\(build))"
     }
 
+    /// Called after every successful save (the app refreshes widgets from it).
+    @MainActor static var didSave: ((ModelContext) -> Void)?
+
     /// Saves right away. Called after every user action (D1).
     static func save(_ context: ModelContext) {
         do {
             try context.save()
+            if Thread.isMainThread {
+                MainActor.assumeIsolated { didSave?(context) }
+            }
         } catch {
             // Keep the change in the context; SwiftData retries on the next save.
             assertionFailure("Save failed: \(error)")

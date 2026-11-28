@@ -6,10 +6,15 @@ import SwiftUI
 struct FocusView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppSettings.sessionMinutesKey) private var sessionMinutes = AppSettings.defaultSessionMinutes
     @AppStorage(AppSettings.breakMinutesKey) private var breakMinutes = AppSettings.defaultBreakMinutes
 
     let task: TaskItem
+    /// Overrides the session length (welcome back offers 5 minutes).
+    var minutes: Int?
+    /// Opened from "Stuck" on the lock screen.
+    var openStuck = false
 
     enum Phase: Equatable {
         case focusing
@@ -20,7 +25,14 @@ struct FocusView: View {
     @State private var session: FocusSession?
     @State private var phase: Phase = .focusing
     @State private var showStuck = false
-    @State private var praise: String?
+    @State private var buddyLine: String?
+    @State private var buddyAI = false
+    @State private var buddySeed = Int.random(in: 0..<1000)
+    @State private var spokenMoments: Set<String> = []
+    @State private var breakingDown = false
+    @State private var paywall: PaywallTrigger?
+    @State private var assistant = Assistant.shared
+    @State private var completedSteps = 0
 
     var body: some View {
         Group {
@@ -31,22 +43,49 @@ struct FocusView: View {
                 BreakView(timer: FocusTimer(startedAt: startedAt, plannedSeconds: breakMinutes * 60),
                           breakMinutes: breakMinutes,
                           stepText: currentText,
-                          onResume: startSession,
-                          onStop: { dismiss() })
+                          onResume: { startSession(); Analytics.shared.log("break_ended", ["early": true]) },
+                          onStop: close)
             case .complete:
-                TaskCompleteView(task: task, summary: summary(), onDone: { dismiss() })
+                TaskCompleteView(task: task, summary: summary(), onDone: finish)
             }
         }
         .onAppear(perform: resumeOrStart)
+        .onAppear { if openStuck || Screenshots.scene == "stuck" { showStuck = true } }
+        .onReceive(NotificationCenter.default.publisher(for: .focusChangedExternally)) { note in
+            guard note.object as? UUID == task.id else { return }
+            // "Done" was tapped on the lock screen: pick up the new state from the store.
+            completedSteps += 1
+            session = nil
+            if task.completedAt != nil {
+                phase = .complete
+            } else {
+                resumeOrStart()
+            }
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(isPresented: $showStuck) {
             StuckSheet(stepText: currentText,
                        breakMinutes: breakMinutes,
+                       aiAvailable: assistant.nextBreakdownUsesAI,
                        onSmallerStep: makeSmaller,
+                       onAISmaller: makeSmallerWithAI,
                        onBreak: takeBreak,
                        onSwitch: switchTask)
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $paywall) { PaywallView(trigger: $0) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { LiveActivity.sync(task: task, session: session, phase: self.phase, breakMinutes: breakMinutes) }
+        }
+        .analyticsScreen(phaseName)
+    }
+
+    private var phaseName: String {
+        switch phase {
+        case .focusing: "focus"
+        case .onBreak: "break"
+        case .complete: "task_complete"
         }
     }
 
@@ -63,41 +102,69 @@ struct FocusView: View {
     }
 
     private var focusContent: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 22) {
             HStack {
-                Button { dismiss() } label: {
+                Button(action: close) {
                     Image(systemName: "chevron.down")
                         .frame(width: 44, height: 44)
                         .background(Palette.focusSurface, in: Circle())
                 }
                 .accessibilityLabel("Minimize")
                 Spacer()
+                if task.orderedSteps.isEmpty {
+                    Button(action: breakDown) {
+                        HStack(spacing: 6) {
+                            if breakingDown { ProgressView().tint(Palette.focusText) } else { Image(systemName: "wand.and.stars") }
+                            Text("Make it tiny")
+                        }
+                        .font(.callout.weight(.semibold))
+                        .padding(.horizontal, 14).frame(height: 44)
+                        .background(Palette.focusSurface, in: Capsule())
+                    }
+                    .disabled(breakingDown)
+                    .accessibilityHint("Breaks this task into small steps")
+                }
             }
             .foregroundStyle(Palette.focusText)
 
             Text(stepLabel)
                 .font(.subheadline)
                 .foregroundStyle(Palette.focusMuted)
+                .multilineTextAlignment(.center)
             Text(currentText)
                 .font(.system(.title, design: .rounded, weight: .heavy))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Palette.focusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
 
             if let session {
-                RingTimer(timer: FocusTimer(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds),
-                          caption: String(localized: "of \(session.plannedSeconds / 60) min"))
+                let timer = FocusTimer(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds)
+                RingTimer(timer: timer, caption: String(localized: "of \(session.plannedSeconds / 60) min"))
+                    .task(id: session.id) { await buddyLoop(timer: timer) }
+                if timerFinished(timer) {
+                    Button {
+                        extend(by: 5)
+                    } label: {
+                        Label("5 more minutes", systemImage: "plus")
+                            .font(.callout.weight(.semibold))
+                            .padding(.horizontal, 16).frame(height: 40)
+                            .background(Palette.focusSurface, in: Capsule())
+                            .foregroundStyle(Palette.focusText)
+                    }
+                }
             }
 
-            Text(praise ?? String(localized: "I'm right here. Tap Done when you're through."))
-                .font(.callout)
-                .foregroundStyle(praise == nil ? Palette.focusMuted : Palette.focusPraise)
-                .multilineTextAlignment(.center)
+            BuddyBubble(text: buddyLine ?? BuddyLines.pick(.greeting, seed: buddySeed), personal: buddyAI)
 
-            Spacer()
+            Spacer(minLength: 0)
 
             HStack(spacing: 12) {
-                Button("I'm stuck") { showStuck = true }
-                    .buttonStyle(PrimaryButtonStyle(tint: Palette.focusSurface, foreground: Palette.focusText))
+                Button("I'm stuck") {
+                    showStuck = true
+                    Analytics.shared.log("stuck_opened")
+                }
+                .buttonStyle(PrimaryButtonStyle(tint: Palette.focusSurface, foreground: Palette.focusText))
                 Button("Done", action: markDone)
                     .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.onFocusRing))
             }
@@ -105,12 +172,45 @@ struct FocusView: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.focusBackground.ignoresSafeArea())
+        .animation(.snappy, value: currentText)
+        .animation(.snappy, value: buddyLine)
+        .sensoryFeedback(.success, trigger: completedSteps)
+    }
+
+    private func timerFinished(_ timer: FocusTimer) -> Bool {
+        // Read once per render; RingTimer redraws every second, this button appears on the next redraw.
+        timer.isFinished(at: .now)
+    }
+
+    /// Greeting at the start, a check-in halfway, a gentle question when time is up.
+    private func buddyLoop(timer: FocusTimer) async {
+        await say(.greeting)
+        let half = max(0, TimeInterval(timer.plannedSeconds) / 2 - timer.elapsed(at: .now))
+        if half > 0 {
+            try? await Task.sleep(for: .seconds(half))
+            guard !Task.isCancelled else { return }
+            await say(.checkIn)
+        }
+        let left = timer.remaining(at: .now)
+        if left > 0 {
+            try? await Task.sleep(for: .seconds(left))
+            guard !Task.isCancelled else { return }
+        }
+        await say(.wrapUp)
+    }
+
+    private func say(_ moment: BuddyMoment) async {
+        let key = "\(session?.id.uuidString ?? "")-\(moment.rawValue)"
+        guard !spokenMoments.contains(key) else { return }
+        spokenMoments.insert(key)
+        buddyLine = await assistant.buddyLine(moment, task: task.title, step: currentText, useAI: buddyAI, seed: buddySeed)
     }
 
     // MARK: - State from the store
 
     private func resumeOrStart() {
         guard session == nil, phase == .focusing else { return }
+        if !Screenshots.isActive && spokenMoments.isEmpty { buddyAI = assistant.beginBuddySession() }
         let taskID = task.id
         let sessions = (try? context.fetch(FetchDescriptor<FocusSession>(
             predicate: #Predicate { $0.taskID == taskID },
@@ -119,12 +219,15 @@ struct FocusView: View {
 
         if let running = sessions.first(where: { $0.endedAt == nil }) {
             session = running
+            Analytics.shared.log("focus_resumed")
+            LiveActivity.sync(task: task, session: running, phase: phase, breakMinutes: breakMinutes)
             return
         }
         // A break that is still running resumes as a break.
         if let last = sessions.first, last.outcome == FocusOutcome.breakTime, let ended = last.endedAt,
            Date.now.timeIntervalSince(ended) < TimeInterval(breakMinutes * 60) {
             phase = .onBreak(startedAt: ended)
+            LiveActivity.sync(task: task, session: nil, phase: phase, breakMinutes: breakMinutes)
             return
         }
         startSession()
@@ -132,12 +235,15 @@ struct FocusView: View {
 
     private func startSession() {
         let step = task.nextStep
-        let new = FocusSession(taskID: task.id, stepID: step?.id,
-                               plannedSeconds: (step?.minutes ?? sessionMinutes) * 60)
+        let planned = minutes ?? step?.minutes ?? sessionMinutes
+        let new = FocusSession(taskID: task.id, stepID: step?.id, plannedSeconds: max(1, planned) * 60)
         context.insert(new)
         Persistence.save(context)
         session = new
         phase = .focusing
+        Analytics.shared.log("focus_started", ["has_steps": !task.orderedSteps.isEmpty, "minutes": planned,
+                                               "buddy_ai": buddyAI])
+        LiveActivity.sync(task: task, session: new, phase: phase, breakMinutes: breakMinutes)
     }
 
     private func endSession(_ outcome: String) {
@@ -145,6 +251,15 @@ struct FocusView: View {
         session?.outcome = outcome
         Persistence.save(context)
         session = nil
+    }
+
+    private func extend(by extra: Int) {
+        session?.plannedSeconds += extra * 60
+        Persistence.save(context)
+        Analytics.shared.log("focus_extended", ["minutes": extra])
+        LiveActivity.sync(task: task, session: session, phase: phase, breakMinutes: breakMinutes)
+        // Re-arm the buddy for the extra time.
+        if let id = session?.id.uuidString { spokenMoments.remove("\(id)-wrapUp") }
     }
 
     private func summary() -> TaskSummary {
@@ -163,12 +278,40 @@ struct FocusView: View {
         if let step = task.nextStep {
             TaskActions.setStepDone(step, done: true, in: context)
         }
-        if let next = task.nextStep {
-            praise = String(localized: "Nice. Next up: \(next.text)")
+        completedSteps += 1
+        Analytics.shared.log("step_done", ["index": completedSteps, "buddy_ai": buddyAI])
+        if task.nextStep != nil {
             startSession()
+            Task { await say(.stepDone) }
         } else {
             TaskActions.complete(task, in: context)
+            let summary = summary()
+            Analytics.shared.log("task_completed", ["steps": summary.stepsDone, "minutes": summary.focusMinutes])
             phase = .complete
+            LiveActivity.end()
+        }
+    }
+
+    private func breakDown() {
+        breakingDown = true
+        let useAI = assistant.nextBreakdownUsesAI
+        Task {
+            let result = await assistant.breakdown(task.title, size: .smaller)
+            TaskActions.addSteps(result.steps, to: task, in: context)
+            // The running session now belongs to the first step, with that step's length.
+            if let first = task.nextStep, let session {
+                session.stepID = first.id
+                // Time already spent stays; the first step gets its own minutes from now (timestamps only, D2).
+                let elapsed = Int(Date.now.timeIntervalSince(session.startedAt))
+                session.plannedSeconds = elapsed + (first.minutes ?? 2) * 60
+                Persistence.save(context)
+            }
+            breakingDown = false
+            LiveActivity.sync(task: task, session: session, phase: phase, breakMinutes: breakMinutes)
+            if !useAI && assistant.aiAvailable && !PlusStore.shared.isPlus {
+                // Templates were used because today's free AI ran out: tell them once, gently.
+                paywall = .breakdownLimit
+            }
         }
     }
 
@@ -176,8 +319,26 @@ struct FocusView: View {
         showStuck = false
         endSession(FocusOutcome.stuck)
         TaskActions.insertSmallerStep(text, before: task.nextStep, in: task, context: context)
-        praise = String(localized: "Smaller is smart.")
+        Analytics.shared.log("stuck_choice", ["choice": "smaller_typed"])
+        buddyLine = String(localized: "Smaller is smart.")
         startSession()
+    }
+
+    private func makeSmallerWithAI() {
+        showStuck = false
+        let stepText = currentText
+        Analytics.shared.log("stuck_choice", ["choice": "smaller_ai"])
+        Task {
+            let result = await assistant.breakdown(stepText, size: .fewer)
+            endSession(FocusOutcome.stuck)
+            var before = task.nextStep
+            // Insert in reverse so they end up in order before the current step.
+            for planned in result.steps.prefix(3).reversed() {
+                before = TaskActions.insertSmallerStep(planned.text, before: before, in: task, context: context) ?? before
+            }
+            buddyLine = String(localized: "Smaller is smart.")
+            startSession()
+        }
     }
 
     private func takeBreak() {
@@ -185,19 +346,71 @@ struct FocusView: View {
         let started = Date.now
         endSession(FocusOutcome.breakTime)
         phase = .onBreak(startedAt: started)
+        Analytics.shared.log("stuck_choice", ["choice": "break"])
+        LiveActivity.sync(task: task, session: nil, phase: phase, breakMinutes: breakMinutes)
     }
 
     private func switchTask() {
         showStuck = false
         endSession(FocusOutcome.stuck)
+        Analytics.shared.log("stuck_choice", ["choice": "switch"])
+        close()
+    }
+
+    /// Minimize keeps the session running (it lives on in the Live Activity).
+    private func close() {
+        if phase == .focusing, session != nil { Analytics.shared.log("focus_minimized") } else { LiveActivity.end() }
+        afterFirstSession()
         dismiss()
+    }
+
+    private func finish() {
+        ReviewPrompt.taskCompleted()
+        afterFirstSession()
+        dismiss()
+    }
+
+    /// Notification permission is asked only after the first session (requirement 13).
+    private func afterFirstSession() {
+        guard completedSteps > 0, Reminders.shouldAskPermission, !Screenshots.isActive else { return }
+        Task { _ = await Reminders.requestPermission() }
+    }
+}
+
+/// The buddy's speech bubble: a small companion, never pushy.
+struct BuddyBubble: View {
+    let text: String
+    var personal = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "face.smiling")
+                .font(.title3)
+                .foregroundStyle(Palette.onFocusRing)
+                .frame(width: 36, height: 36)
+                .background(Palette.focusRing, in: Circle())
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.callout)
+                .foregroundStyle(Palette.focusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Palette.focusSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .id(text)
+                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .leading)))
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Buddy: \(text)"))
     }
 }
 
 struct StuckSheet: View {
     let stepText: String
     let breakMinutes: Int
+    var aiAvailable = false
     let onSmallerStep: (String) -> Void
+    var onAISmaller: () -> Void = {}
     let onBreak: () -> Void
     let onSwitch: () -> Void
 
@@ -208,8 +421,13 @@ struct StuckSheet: View {
             Text("That's normal. Let's make it easier.")
                 .font(.system(.title2, design: .rounded, weight: .heavy))
 
+            Button(action: onAISmaller) {
+                Label("Split this step for me", systemImage: "wand.and.stars")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+
             VStack(alignment: .leading, spacing: 8) {
-                SectionLabel(text: "Make the step smaller")
+                SectionLabel(text: "Or write a smaller step")
                 Text("What's the tiniest part of \u{201C}\(stepText)\u{201D}?")
                     .font(.callout).foregroundStyle(Palette.muted)
                 HStack {

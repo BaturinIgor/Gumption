@@ -24,8 +24,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Gumption
+      - path: Gumption
+        excludes:
+          - Resources/Gumption.storekit
+      - path: Shared
     dependencies:
+      - target: GumptionWidgets
+        embed: true
       # FirebaseAnalyticsCore, not FirebaseAnalytics: no IDFA (AdSupport). Module name is the same.
       - package: Firebase
         product: FirebaseAnalyticsCore
@@ -70,6 +75,35 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
+  GumptionWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - GumptionWidgets
+      - path: Shared
+      - path: Gumption/Resources/Localizable.xcstrings
+        buildPhase: resources
+    entitlements:
+      path: GumptionWidgets/GumptionWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.app.gumption.Gumption
+    info:
+      path: GumptionWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Gumption
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.gumption.Gumption.Widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET_EXTENSION
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
   GumptionTests:
     type: bundle.unit-test
     platform: iOS
@@ -86,6 +120,9 @@ schemes:
       targets:
         Gumption: all
         GumptionTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Gumption/Resources/Gumption.storekit
     test:
       targets:
         - GumptionTests
