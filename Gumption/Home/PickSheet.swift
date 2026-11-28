@@ -143,7 +143,10 @@ struct LaterView: View {
 /// After 7+ days away (requirement 16): warm, no counting, one small thing.
 struct WelcomeBackView: View {
     let tasks: [TaskItem]
+    var parked: [TaskItem] = []
+    var onBringBack: () -> Void = {}
     let onStart: (TaskItem) -> Void
+    @State private var broughtBack = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @AppStorage(AppSettings.sessionMinutesKey) private var sessionMinutes = AppSettings.defaultSessionMinutes
@@ -166,6 +169,17 @@ struct WelcomeBackView: View {
             Text("Life happens. Nothing's lost: older tasks are waiting in Later, so your list feels light again.")
                 .foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
+            if !parked.isEmpty && !broughtBack {
+                HStack(spacing: 8) {
+                    Text("I moved \(parked.count) older tasks to Later.")
+                        .font(.footnote).foregroundStyle(Palette.muted)
+                    Button("Bring them back") {
+                        onBringBack()
+                        broughtBack = true
+                    }
+                    .font(.footnote.weight(.semibold))
+                }
+            }
             if let offered {
                 VStack(spacing: 6) {
                     SectionLabel(text: "How about just 5 minutes of")

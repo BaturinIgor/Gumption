@@ -130,8 +130,41 @@ final class MigrationTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: legacy.path))
 
         // A second legacy file never replaces a store that is already there.
+        try Data("newer".utf8).write(to: target)
         try Data("other".utf8).write(to: legacy)
         try StoreLocation.moveLegacyStoreIfNeeded(from: legacy, to: target)
-        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "legacy")
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "newer")
+    }
+
+    /// An interrupted move (store copied, marker missing) is finished on the next launch, WAL included.
+    func testInterruptedLegacyMoveIsRedone() throws {
+        let legacy = tempDir.appending(path: "legacy/Gumption.store")
+        let target = tempDir.appending(path: "group/Gumption.store")
+        try FileManager.default.createDirectory(at: legacy.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("db".utf8).write(to: legacy)
+        try Data("wal".utf8).write(to: URL(fileURLWithPath: legacy.path + "-wal"))
+        // State after a crash mid-move: the main file copied, the WAL not yet.
+        try Data("db".utf8).write(to: target)
+        FileManager.default.createFile(atPath: target.path + ".moving", contents: nil)
+
+        try StoreLocation.moveLegacyStoreIfNeeded(from: legacy, to: target)
+
+        XCTAssertEqual(try String(contentsOf: URL(fileURLWithPath: target.path + "-wal"), encoding: .utf8), "wal")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacy.path))
+    }
+
+    /// A store that fails to open without a fresh backup is never swapped for an old copy.
+    func testOldBackupIsNotRestoredAutomatically() throws {
+        let url = tempDir.appending(path: "keep.store")
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        try Data("old".utf8).write(to: url)
+        try StoreBackup.backupIfVersionChanged(storeURL: url, appVersion: "1", defaults: defaults)
+        try Data("not a database, but the newest data".utf8).write(to: url)
+        XCTAssertFalse(try StoreBackup.backupIfVersionChanged(storeURL: url, appVersion: "1", defaults: defaults))
+        // Same version: opening fails, and the newest file must still be in place.
+        XCTAssertThrowsError(try Persistence.makeContainer(storeURL: url, appVersion: "1", cloudKitDatabase: .none,
+                                                             defaults: defaults))
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "not a database, but the newest data")
     }
 }

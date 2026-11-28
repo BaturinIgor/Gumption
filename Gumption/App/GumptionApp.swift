@@ -3,12 +3,19 @@ import SwiftUI
 
 @main
 struct GumptionApp: App {
-    @State private var store = StoreLoader()
+    @State private var store: StoreLoader
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // Analytics first: build_type is set right after configure, before the first event.
         Analytics.shared.start()
+        // Start listening for transactions at launch, so no renewal or refund is missed.
+        _ = PlusStore.shared
+        let loader = StoreLoader()
+        _store = State(initialValue: loader)
+        // Wired here, not in a view: Siri and the Live Activity's Done can launch the app in the
+        // background with no UI, and their intents must find the store ready (D1).
+        if case .ready(let container) = loader.state { AppServices.wire(container: container) }
     }
 
     var body: some Scene {
@@ -20,7 +27,6 @@ struct GumptionApp: App {
                     .task {
                         // Tasks removed more than 30 days ago go for good (D7).
                         try? Persistence.purgeExpired(container.mainContext)
-                        AppServices.wire(container: container)
                         await PlusStore.shared.load()
                     }
                     .onOpenURL { AppRouter.shared.handle($0) }
@@ -38,12 +44,25 @@ struct GumptionApp: App {
 /// Glue between the store and system services (widgets, intents, reminders).
 @MainActor
 enum AppServices {
+    private static var wiredContainer: ModelContainer?
+
     static func wire(container: ModelContainer) {
+        guard wiredContainer !== container else { return }
+        wiredContainer = container
         let context = container.mainContext
-        Persistence.didSave = { WidgetRefresher.refresh($0) }
+        Persistence.didSave = { context in
+            if SaveStatus.shared.failed { SaveStatus.shared.failed = false }
+            WidgetRefresher.refresh(context)
+        }
+        Persistence.didFailToSave = { error in
+            SaveStatus.shared.failed = true
+            Analytics.shared.log("save_failed", ["error": String(describing: type(of: error))])
+        }
         IntentActions.completeStep = { id in FocusEngine.completeStep(taskID: id, context: context) }
         IntentActions.addTask = { text in
-            if TaskActions.addTask(text, in: context) != nil { Analytics.shared.log("task_added", ["source": "siri"]) }
+            guard TaskActions.addTask(text, in: context) != nil else { return false }
+            Analytics.shared.log("task_added", ["source": "siri"])
+            return true
         }
         IntentActions.open = { AppRouter.shared.handle($0) }
         WidgetRefresher.refresh(context)
@@ -51,6 +70,7 @@ enum AppServices {
 
     static func becameActive(container: ModelContainer) {
         let context = container.mainContext
+        FocusEngine.closeExpiredSessions(context)
         let open = (try? context.fetchCount(HomeQueries.open)) ?? 0
         let dayStart = Calendar.current.startOfDay(for: .now)
         let focusedToday = ((try? context.fetchCount(FetchDescriptor<FocusSession>(
@@ -62,6 +82,14 @@ enum AppServices {
         guard !Screenshots.isActive else { return }
         Task { await Reminders.reschedule(focusedToday: focusedToday, hasOpenTasks: open > 0) }
     }
+}
+
+/// Whether the last save failed; the home screen shows a calm note until a save works again.
+@MainActor
+@Observable
+final class SaveStatus {
+    static let shared = SaveStatus()
+    var failed = false
 }
 
 /// Opens the store once at launch and lets the recovery screen retry.
@@ -87,6 +115,21 @@ final class StoreLoader {
 
     func retry() {
         state = Self.load(open)
+        if case .ready(let container) = state { AppServices.wire(container: container) }
+    }
+
+    /// The safety copy taken before the last update, if there is one.
+    var safetyCopyDate: Date? {
+        guard let folder = try? StoreBackup.backups(storeURL: Persistence.defaultStoreURL).last,
+              let seconds = TimeInterval(folder.lastPathComponent) else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
+
+    /// The person chose to go back to the safety copy. The current files are kept in FailedStores.
+    func restoreSafetyCopy() {
+        Analytics.shared.log("store_restored_by_user")
+        _ = try? StoreBackup.restoreLatest(storeURL: Persistence.defaultStoreURL)
+        retry()
     }
 
     private static func load(_ open: () throws -> ModelContainer) -> State {
@@ -121,6 +164,16 @@ struct StoreRecoveryView: View {
             Spacer()
             Button("Try again", action: store.retry)
                 .buttonStyle(PrimaryButtonStyle())
+            if let date = store.safetyCopyDate {
+                Button("Use the safety copy from \(date.formatted(date: .abbreviated, time: .omitted))",
+                       action: store.restoreSafetyCopy)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                Text("Anything newer is kept aside on this iPhone, not deleted.")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

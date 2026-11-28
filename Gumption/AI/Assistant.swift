@@ -68,9 +68,13 @@ final class Assistant {
 
     /// A session starts: counts one buddy session when the AI buddy will be used.
     /// Returns whether this session gets the AI buddy.
-    func beginBuddySession() -> Bool {
-        guard aiAvailable, buddySessionsLeftToday > 0 else { return false }
+    func beginBuddySession(taskID: UUID) -> Bool {
+        guard aiAvailable else { return false }
+        // Reopening the same task the same day doesn't use another free session.
+        if quota.hasCounted(.buddy, id: taskID) { return true }
+        guard buddySessionsLeftToday > 0 else { return false }
         quota.use(.buddy)
+        quota.markCounted(.buddy, id: taskID)
         return true
     }
 
@@ -112,6 +116,15 @@ struct DailyQuota {
 
     func use(_ feature: Feature) {
         defaults.set(used(feature) + 1, forKey: key(feature))
+    }
+
+    func hasCounted(_ feature: Feature, id: UUID) -> Bool {
+        (defaults.stringArray(forKey: key(feature) + ".ids") ?? []).contains(id.uuidString)
+    }
+
+    func markCounted(_ feature: Feature, id: UUID) {
+        let k = key(feature) + ".ids"
+        defaults.set((defaults.stringArray(forKey: k) ?? []) + [id.uuidString], forKey: k)
     }
 
     static func dayKey(_ date: Date) -> String {

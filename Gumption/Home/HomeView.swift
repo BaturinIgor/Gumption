@@ -17,6 +17,7 @@ struct HomeView: View {
     @State private var paywall: PaywallTrigger?
     @State private var voice = VoiceCapture()
     @State private var showWelcomeBack = false
+    @State private var welcomeParked: [TaskItem] = []
     @FocusState private var captureFocused: Bool
     @State private var store = PlusStore.shared
     @State private var router = AppRouter.shared
@@ -25,7 +26,15 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if TrialReminder.showBanner(isTrial: store.activeIsTrial, endsAt: store.activeExpiration) {
+                    if SaveStatus.shared.failed {
+                        Label("Couldn't save just now. Gumption keeps trying, nothing is lost.", systemImage: "arrow.clockwise.icloud")
+                            .font(.footnote)
+                            .foregroundStyle(Palette.praiseInk)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Palette.praiseSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    if TrialReminder.showBanner(isTrial: store.activeIsTrial && store.willRenew, endsAt: store.activeExpiration) {
                         TrialBanner(endsAt: store.activeExpiration ?? .now)
                     }
 
@@ -108,7 +117,11 @@ struct HomeView: View {
             }
             .sheet(item: $paywall) { PaywallView(trigger: $0) }
             .sheet(isPresented: $showWelcomeBack) {
-                WelcomeBackView(tasks: tasks) { task in
+                WelcomeBackView(tasks: tasks, parked: welcomeParked, onBringBack: {
+                    for task in welcomeParked { TaskActions.unpark(task, in: context) }
+                    Analytics.shared.log("welcome_back_unparked", ["count": welcomeParked.count])
+                    welcomeParked = []
+                }) { task in
                     showWelcomeBack = false
                     focusMinutes = WelcomeBack.offeredMinutes
                     focusTask = task
@@ -293,9 +306,13 @@ struct HomeView: View {
         let last = UserDefaults.standard.object(forKey: WelcomeBack.lastActiveKey) as? Date
         UserDefaults.standard.set(Date(), forKey: WelcomeBack.lastActiveKey)
         guard !Screenshots.isActive, WelcomeBack.isReturning(lastActive: last), !tasks.isEmpty else { return }
-        for task in tasks where WelcomeBack.isStale(updatedAt: task.updatedAt) {
-            TaskActions.park(task, in: context)
-        }
+        // Never park a task that has a running session (it may be on the Lock Screen right now).
+        let running = Set(((try? context.fetch(FetchDescriptor<FocusSession>(
+            predicate: #Predicate { $0.endedAt == nil }))) ?? []).compactMap(\.taskID))
+        let stale = tasks.filter { WelcomeBack.isStale(updatedAt: $0.updatedAt) && !running.contains($0.id) }
+        // Keep at least one task in the list, so the welcome screen has something small to offer.
+        welcomeParked = stale.count == tasks.count ? Array(stale.dropFirst()) : stale
+        for task in welcomeParked { TaskActions.park(task, in: context) }
         let days = last.map { Int(Date().timeIntervalSince($0) / 86_400) } ?? 0
         Analytics.shared.log("welcome_back_shown", ["days_away": days])
         showWelcomeBack = true

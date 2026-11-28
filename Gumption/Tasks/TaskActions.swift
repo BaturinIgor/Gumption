@@ -27,7 +27,7 @@ enum TaskActions {
 
     /// "Need a smaller step": puts a tinier step right before the current one.
     @discardableResult
-    static func insertSmallerStep(_ text: String, before current: TaskStep?, in task: TaskItem,
+    static func insertSmallerStep(_ text: String, minutes: Int = 1, before current: TaskStep?, in task: TaskItem,
                                   context: ModelContext) -> TaskStep? {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return nil }
@@ -35,7 +35,7 @@ enum TaskActions {
         for step in task.orderedSteps where step.order >= position {
             step.order += 1
         }
-        let step = TaskStep(text: clean, order: position, minutes: 1)
+        let step = TaskStep(text: clean, order: position, minutes: max(1, minutes))
         context.insert(step)
         step.task = task
         touch(task)

@@ -30,6 +30,8 @@ struct FocusView: View {
     @State private var buddySeed = Int.random(in: 0..<1000)
     @State private var spokenMoments: Set<String> = []
     @State private var breakingDown = false
+    /// AI is splitting the current step; Done and Stuck wait so nothing changes underneath it.
+    @State private var splitting = false
     @State private var paywall: PaywallTrigger?
     @State private var assistant = Assistant.shared
     @State private var completedSteps = 0
@@ -56,6 +58,7 @@ struct FocusView: View {
             // "Done" was tapped on the lock screen: pick up the new state from the store.
             completedSteps += 1
             session = nil
+            if case .onBreak = phase { phase = .focusing }
             if task.completedAt != nil {
                 phase = .complete
             } else {
@@ -142,7 +145,7 @@ struct FocusView: View {
             if let session {
                 let timer = FocusTimer(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds)
                 RingTimer(timer: timer, caption: String(localized: "of \(session.plannedSeconds / 60) min"))
-                    .task(id: session.id) { await buddyLoop(timer: timer) }
+                    .task(id: "\(session.id)-\(session.plannedSeconds)") { await buddyLoop(timer: timer) }
                 if timerFinished(timer) {
                     Button {
                         extend(by: 5)
@@ -169,6 +172,8 @@ struct FocusView: View {
                 Button("Done", action: markDone)
                     .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.onFocusRing))
             }
+            .disabled(splitting || breakingDown)
+            .overlay { if splitting { ProgressView().tint(Palette.focusText) } }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -211,13 +216,19 @@ struct FocusView: View {
 
     private func resumeOrStart() {
         guard session == nil, phase == .focusing else { return }
-        if !Screenshots.isActive && spokenMoments.isEmpty { buddyAI = assistant.beginBuddySession() }
+        if !Screenshots.isActive && spokenMoments.isEmpty { buddyAI = assistant.beginBuddySession(taskID: task.id) }
         let taskID = task.id
         let sessions = (try? context.fetch(FetchDescriptor<FocusSession>(
             predicate: #Predicate { $0.taskID == taskID },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         ))) ?? []
 
+        for stale in sessions where stale.endedAt == nil
+            && FocusOutcome.isExpired(startedAt: stale.startedAt, plannedSeconds: stale.plannedSeconds) {
+            stale.endedAt = stale.startedAt.addingTimeInterval(TimeInterval(stale.plannedSeconds))
+            stale.outcome = FocusOutcome.expired
+            Persistence.save(context)
+        }
         if let running = sessions.first(where: { $0.endedAt == nil }) {
             session = running
             Analytics.shared.log("focus_resumed")
@@ -283,6 +294,8 @@ struct FocusView: View {
         Analytics.shared.log("step_done", ["index": completedSteps, "buddy_ai": buddyAI])
         if task.nextStep != nil {
             startSession()
+            // The praise for the finished step replaces the next session's greeting.
+            if let id = session?.id.uuidString { spokenMoments.insert("\(id)-\(BuddyMoment.greeting.rawValue)") }
             Task { await say(.stepDone) }
         } else {
             TaskActions.complete(task, in: context)
@@ -328,14 +341,24 @@ struct FocusView: View {
     private func makeSmallerWithAI() {
         showStuck = false
         let stepText = currentText
+        let sessionID = session?.id
+        let stepID = task.nextStep?.id
         Analytics.shared.log("stuck_choice", ["choice": "smaller_ai"])
+        splitting = true
         Task {
-            let result = await assistant.breakdown(stepText, size: .fewer)
+            let result = await assistant.breakdown(stepText, size: .smaller)
+            splitting = false
+            // If anything moved on while we waited (Done tapped, lock screen, task finished), drop the result.
+            guard phase == .focusing, session?.id == sessionID, task.nextStep?.id == stepID else {
+                Analytics.shared.log("split_discarded")
+                return
+            }
             endSession(FocusOutcome.stuck)
             var before = task.nextStep
             // Insert in reverse so they end up in order before the current step.
             for planned in result.steps.prefix(3).reversed() {
-                before = TaskActions.insertSmallerStep(planned.text, before: before, in: task, context: context) ?? before
+                before = TaskActions.insertSmallerStep(planned.text, minutes: planned.minutes, before: before,
+                                                       in: task, context: context) ?? before
             }
             buddyLine = String(localized: "Smaller is smart.")
             startSession()
@@ -361,6 +384,8 @@ struct FocusView: View {
     /// Minimize keeps the session running (it lives on in the Live Activity).
     private func close() {
         if phase == .focusing, session != nil { Analytics.shared.log("focus_minimized") } else { LiveActivity.end() }
+        // Something was started today: no nudge later today.
+        if completedSteps > 0 { Task { await Reminders.reschedule(focusedToday: true, hasOpenTasks: true) } }
         afterFirstSession()
         dismiss()
     }

@@ -180,11 +180,11 @@ struct PaywallView: View {
         switch product.id {
         case PlusStore.yearlyID:
             let perMonth = store.monthlyEquivalent(of: product) ?? ""
-            return store.trialEligible
+            return store.trialEligible && PlusStore.offersFreeWeek(product)
                 ? String(localized: "7 days free, then \(product.displayPrice) a year (\(perMonth)/mo)")
                 : String(localized: "\(product.displayPrice) a year (\(perMonth)/mo)")
         case PlusStore.monthlyID:
-            return store.trialEligible
+            return store.trialEligible && PlusStore.offersFreeWeek(product)
                 ? String(localized: "7 days free, then \(product.displayPrice) a month")
                 : String(localized: "\(product.displayPrice) a month")
         default:
@@ -223,16 +223,17 @@ struct PaywallView: View {
 
     private var buttonTitle: String {
         guard let product = selectedProduct else { return String(localized: "Continue") }
-        if product.subscription != nil && store.trialEligible { return String(localized: "Start my free week") }
+        if store.trialEligible && PlusStore.offersFreeWeek(product) { return String(localized: "Start my free week") }
         return product.id == PlusStore.lifetimeID ? String(localized: "Buy for \(product.displayPrice)") : String(localized: "Subscribe")
     }
 
     private var honesty: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if store.trialEligible && selectedProduct?.subscription != nil {
-                honestyLine("bell", "We'll remind you 2 days before the free week ends.")
-                honestyLine("hand.tap", "Cancel any time in Settings, in one tap. No questions.")
-            } else if selectedProduct?.subscription != nil {
+            if let product = selectedProduct, product.subscription != nil {
+                if store.trialEligible && PlusStore.offersFreeWeek(product) {
+                    honestyLine("bell", "We'll remind you 2 days before the free week ends.")
+                }
+                honestyLine("arrow.triangle.2.circlepath", "Renews automatically at the price above until you cancel.")
                 honestyLine("hand.tap", "Cancel any time in Settings, in one tap. No questions.")
             }
             honestyLine("tray.full", "If you stop, everything you made stays yours and free.")
@@ -251,8 +252,9 @@ struct PaywallView: View {
                 .font(.headline)
                 .foregroundStyle(Palette.saved)
             if let end = store.activeExpiration {
-                Text(store.activeIsTrial ? "Free week ends \(end.formatted(date: .abbreviated, time: .omitted))."
-                                         : "Renews \(end.formatted(date: .abbreviated, time: .omitted)).")
+                Text(!store.willRenew ? "Plus ends \(end.formatted(date: .abbreviated, time: .omitted))."
+                     : store.activeIsTrial ? "Free week ends \(end.formatted(date: .abbreviated, time: .omitted))."
+                     : "Renews \(end.formatted(date: .abbreviated, time: .omitted)).")
                     .foregroundStyle(Palette.muted)
                 Button("Manage or cancel") { showManage = true }
             }

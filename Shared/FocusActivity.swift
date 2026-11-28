@@ -17,7 +17,19 @@ struct FocusActivityAttributes: ActivityAttributes {
     var taskTitle: String
 }
 
+@MainActor
 enum LiveActivityBridge {
+    /// Requests and updates run one after another, so two quick calls can't start two activities.
+    private static var queue: Task<Void, Never>?
+
+    private static func enqueue(_ work: @escaping @MainActor () async -> Void) {
+        let previous = queue
+        queue = Task { @MainActor in
+            await previous?.value
+            await work()
+        }
+    }
+
     static var current: Activity<FocusActivityAttributes>? {
         Activity<FocusActivityAttributes>.activities.first
     }
@@ -25,19 +37,23 @@ enum LiveActivityBridge {
     static func show(taskID: UUID, title: String, state: FocusActivityAttributes.ContentState) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let content = ActivityContent(state: state, staleDate: state.endsAt.addingTimeInterval(60 * 60))
-        Task {
+        enqueue {
             if let activity = current, activity.attributes.taskID == taskID {
                 await activity.update(content)
                 return
             }
             for old in Activity<FocusActivityAttributes>.activities { await old.end(nil, dismissalPolicy: .immediate) }
-            _ = try? Activity.request(attributes: FocusActivityAttributes(taskID: taskID, taskTitle: title),
-                                      content: content, pushType: nil)
+            do {
+                _ = try Activity.request(attributes: FocusActivityAttributes(taskID: taskID, taskTitle: title),
+                                         content: content, pushType: nil)
+            } catch {
+                print("Live Activity request failed: \(type(of: error))")
+            }
         }
     }
 
     static func end() {
-        Task {
+        enqueue {
             for activity in Activity<FocusActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }

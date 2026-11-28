@@ -76,6 +76,16 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(quota.used(.buddy), 0)
     }
 
+    func testBuddySessionCountedOncePerTaskPerDay() {
+        let quota = DailyQuota(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let id = UUID()
+        XCTAssertFalse(quota.hasCounted(.buddy, id: id))
+        quota.use(.buddy)
+        quota.markCounted(.buddy, id: id)
+        XCTAssertTrue(quota.hasCounted(.buddy, id: id))
+        XCTAssertEqual(quota.used(.buddy), 1)
+    }
+
     func testBuddyAlwaysHasALine() {
         for moment in BuddyMoment.allCases {
             XCTAssertFalse(BuddyLines.pick(moment, seed: -7).isEmpty)

@@ -86,6 +86,21 @@ enum WidgetRefresher {
 /// Actions triggered from outside the focus screen.
 @MainActor
 enum FocusEngine {
+    /// Closes sessions left running long past their time (D2 stays intact: closed at the planned end).
+    static func closeExpiredSessions(_ context: ModelContext, now: Date = .now) {
+        let running = (try? context.fetch(FetchDescriptor<FocusSession>(predicate: #Predicate { $0.endedAt == nil }))) ?? []
+        var changed = false
+        for session in running where FocusOutcome.isExpired(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds, now: now) {
+            session.endedAt = session.startedAt.addingTimeInterval(TimeInterval(session.plannedSeconds))
+            session.outcome = FocusOutcome.expired
+            changed = true
+        }
+        if changed {
+            Persistence.save(context)
+            LiveActivity.end()
+        }
+    }
+
     static func completeStep(taskID: UUID, context: ModelContext) {
         guard let task = try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == taskID })).first else {
             LiveActivity.end()

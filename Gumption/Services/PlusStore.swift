@@ -25,6 +25,8 @@ final class PlusStore {
     private(set) var activeExpiration: Date?
     private(set) var activeIsTrial = false
     private(set) var activeProductID: String?
+    /// False after the person cancelled: the paywall then says when Plus ends, not "Renews".
+    private(set) var willRenew = false
     private var updates: Task<Void, Never>?
 
     init() {
@@ -58,29 +60,62 @@ final class PlusStore {
     }
 
     func refresh() async {
-        var active = false
-        var expiration: Date?
-        var trial = false
-        var productID: String?
+        var lifetime = false
+        var best: Transaction?
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil else { continue }
-            active = true
-            productID = t.productID
-            if let date = t.expirationDate {
-                expiration = date
-                if #available(iOS 17.2, *) {
-                    trial = t.offer?.type == .introductory
-                } else {
-                    trial = t.offerType == .introductory
-                }
+            if t.productID == Self.lifetimeID {
+                lifetime = true
+            } else if (t.expirationDate ?? .distantPast) > (best?.expirationDate ?? .distantPast) {
+                best = t
             }
         }
-        isPlus = active
-        activeExpiration = expiration
-        activeIsTrial = trial
-        activeProductID = productID
-        Analytics.shared.setPlan(active ? (productID == Self.lifetimeID ? "lifetime" : trial ? "trial" : "plus") : "free")
-        TrialReminder.sync(isTrial: trial, endsAt: expiration)
+        isPlus = lifetime || best != nil
+        // Lifetime wins: a lifetime owner with an old subscription never sees renewal dates or trial notes.
+        if lifetime {
+            activeProductID = Self.lifetimeID
+            activeExpiration = nil
+            activeIsTrial = false
+            willRenew = false
+        } else if let best {
+            activeProductID = best.productID
+            activeExpiration = best.expirationDate
+            activeIsTrial = Self.isFreeTrial(best)
+            willRenew = await Self.willAutoRenew(productID: best.productID, products: products)
+        } else {
+            activeProductID = nil
+            activeExpiration = nil
+            activeIsTrial = false
+            willRenew = false
+        }
+        Analytics.shared.setPlan(lifetime ? "lifetime" : best == nil ? "free" : activeIsTrial ? "trial" : "plus")
+        // Remind before a charge only if one is actually coming.
+        TrialReminder.sync(isTrial: activeIsTrial && willRenew, endsAt: activeExpiration)
+    }
+
+    static func isFreeTrial(_ t: Transaction) -> Bool {
+        if #available(iOS 17.2, *) {
+            return t.offer?.type == .introductory && t.offer?.paymentMode == .freeTrial
+        }
+        return t.offerType == .introductory
+    }
+
+    static func willAutoRenew(productID: String, products: [Product]) async -> Bool {
+        guard let product = products.first(where: { $0.id == productID }),
+              let statuses = try? await product.subscription?.status else { return true }
+        for status in statuses {
+            if case .verified(let info) = status.renewalInfo, info.currentProductID == productID || info.autoRenewPreference == productID {
+                return info.willAutoRenew
+            }
+        }
+        return true
+    }
+
+    /// True only when App Store Connect really offers a one-week free trial for this product,
+    /// so the paywall never promises a free week that isn't there.
+    static func offersFreeWeek(_ product: Product) -> Bool {
+        guard let offer = product.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return false }
+        return (offer.period.unit == .week && offer.period.value == 1) || (offer.period.unit == .day && offer.period.value == 7)
     }
 
     enum PurchaseOutcome {

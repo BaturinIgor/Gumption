@@ -14,7 +14,8 @@ enum Persistence {
         inMemory: Bool = false,
         storeURL: URL = defaultStoreURL,
         appVersion: String = currentAppVersion,
-        cloudKitDatabase: ModelConfiguration.CloudKitDatabase = .automatic
+        cloudKitDatabase: ModelConfiguration.CloudKitDatabase = .automatic,
+        defaults: UserDefaults = .standard
     ) throws -> ModelContainer {
         if inMemory {
             let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
@@ -24,14 +25,17 @@ enum Persistence {
         if storeURL == defaultStoreURL {
             try StoreLocation.moveLegacyStoreIfNeeded(to: storeURL)
         }
-        try StoreBackup.backupIfVersionChanged(storeURL: storeURL, appVersion: appVersion)
+        let backedUpNow = try StoreBackup.backupIfVersionChanged(storeURL: storeURL, appVersion: appVersion, defaults: defaults)
 
         let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: cloudKitDatabase)
         do {
             return try ModelContainer(for: schema, migrationPlan: GumptionMigrationPlan.self, configurations: config)
         } catch {
-            // Migration or open failed: restore the pre-update copy and try once more.
-            // The store that failed is kept aside, never deleted.
+            // Roll back automatically only when the copy was taken a moment ago, in this launch, before
+            // this update's migration: then it holds exactly the same data and nothing newer can be lost.
+            // Any other failure (disk full, device locked, a busy file) goes to the recovery screen,
+            // where the person decides; the store is never swapped behind their back (D8).
+            guard backedUpNow else { throw error }
             guard try StoreBackup.restoreLatest(storeURL: storeURL) else { throw error }
             return try ModelContainer(for: schema, migrationPlan: GumptionMigrationPlan.self, configurations: config)
         }
@@ -51,17 +55,28 @@ enum Persistence {
     /// Called after every successful save (the app refreshes widgets from it).
     @MainActor static var didSave: ((ModelContext) -> Void)?
 
-    /// Saves right away. Called after every user action (D1).
-    static func save(_ context: ModelContext) {
+    /// Called when a save fails twice (the app shows a calm banner and logs the error type).
+    @MainActor static var didFailToSave: ((Error) -> Void)?
+
+    /// Saves right away. Called after every user action (D1). Retries once; on failure the change
+    /// stays in the context (the next save tries again) and the app is told, so it never pretends.
+    @discardableResult
+    static func save(_ context: ModelContext) -> Bool {
         do {
             try context.save()
-            if Thread.isMainThread {
-                MainActor.assumeIsolated { didSave?(context) }
-            }
         } catch {
-            // Keep the change in the context; SwiftData retries on the next save.
-            assertionFailure("Save failed: \(error)")
+            do {
+                try context.save()
+            } catch {
+                print("Save failed: \(type(of: error))")
+                if Thread.isMainThread { MainActor.assumeIsolated { didFailToSave?(error) } }
+                return false
+            }
         }
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { didSave?(context) }
+        }
+        return true
     }
 
     /// Removes tasks soft-deleted more than 30 days ago (D7).
@@ -91,17 +106,19 @@ enum StoreBackup {
          URL(fileURLWithPath: storeURL.path + "-shm")]
     }
 
+    /// Returns true when a copy was taken now (first launch of a new version with an existing store).
+    @discardableResult
     static func backupIfVersionChanged(
         storeURL: URL,
         appVersion: String,
         defaults: UserDefaults = .standard
-    ) throws {
+    ) throws -> Bool {
         let fm = FileManager.default
         try fm.createDirectory(at: storeURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         defer { defaults.set(appVersion, forKey: versionKey) }
 
         guard fm.fileExists(atPath: storeURL.path),
-              defaults.string(forKey: versionKey) != appVersion else { return }
+              defaults.string(forKey: versionKey) != appVersion else { return false }
 
         let folder = backupDirectory(for: storeURL)
             .appending(path: "\(Int(Date.now.timeIntervalSince1970))", directoryHint: .isDirectory)
@@ -110,6 +127,7 @@ enum StoreBackup {
             try fm.copyItem(at: file, to: folder.appending(path: file.lastPathComponent))
         }
         try pruneOldBackups(storeURL: storeURL, keep: 3)
+        return true
     }
 
     /// Puts the latest backup in place of the store. The current store files are
@@ -173,22 +191,35 @@ enum StoreLocation {
             ?? URL.applicationSupportDirectory
     }
 
-    /// Moves a store written by an early build from Application Support into the
-    /// App Group container, with its backups. Never overwrites an existing store.
+    /// Moves a store written by an early build from Application Support into the App Group
+    /// container, with its backups. All store files are copied first and the originals removed
+    /// only after every copy succeeded, so an interrupted move is simply redone on the next launch
+    /// (a marker file says the move finished). Never overwrites a store that was already in use there.
     static func moveLegacyStoreIfNeeded(from legacy: URL = legacyStoreURL, to storeURL: URL) throws {
         let fm = FileManager.default
+        let marker = storeURL.deletingLastPathComponent().appending(path: ".legacy-move-done")
         guard legacy.standardizedFileURL != storeURL.standardizedFileURL,
               fm.fileExists(atPath: legacy.path),
-              !fm.fileExists(atPath: storeURL.path) else { return }
+              !fm.fileExists(atPath: marker.path) else { return }
+        // A store at the destination without the marker can only be a half-finished copy from us,
+        // unless it has data of its own from a newer launch: then leave everything as it is.
+        if fm.fileExists(atPath: storeURL.path), !fm.fileExists(atPath: storeURL.path + ".moving") { return }
         try fm.createDirectory(at: storeURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        for (old, new) in zip(StoreBackup.storeFiles(legacy), StoreBackup.storeFiles(storeURL))
-        where fm.fileExists(atPath: old.path) {
-            try fm.moveItem(at: old, to: new)
+        fm.createFile(atPath: storeURL.path + ".moving", contents: nil)
+        for (old, new) in zip(StoreBackup.storeFiles(legacy), StoreBackup.storeFiles(storeURL)) {
+            if fm.fileExists(atPath: new.path) { try fm.removeItem(at: new) }
+            if fm.fileExists(atPath: old.path) { try fm.copyItem(at: old, to: new) }
         }
         let oldBackups = StoreBackup.backupDirectory(for: legacy)
         let newBackups = StoreBackup.backupDirectory(for: storeURL)
         if fm.fileExists(atPath: oldBackups.path), !fm.fileExists(atPath: newBackups.path) {
-            try fm.moveItem(at: oldBackups, to: newBackups)
+            try fm.copyItem(at: oldBackups, to: newBackups)
         }
+        fm.createFile(atPath: marker.path, contents: nil)
+        try? fm.removeItem(atPath: storeURL.path + ".moving")
+        for old in StoreBackup.storeFiles(legacy) where fm.fileExists(atPath: old.path) {
+            try? fm.removeItem(at: old)
+        }
+        if fm.fileExists(atPath: oldBackups.path) { try? fm.removeItem(at: oldBackups) }
     }
 }

@@ -6,7 +6,7 @@ import Foundation
 @MainActor
 enum IntentActions {
     static var completeStep: ((UUID) async -> Void)?
-    static var addTask: ((String) async -> Void)?
+    static var addTask: ((String) async -> Bool)?
     static var open: ((URL) -> Void)?
 }
 
@@ -61,7 +61,18 @@ struct AddTaskIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        await IntentActions.addTask?(text)
+        // Never claim it was saved unless it was (D1).
+        guard let add = IntentActions.addTask, await add(text) else {
+            throw AddTaskError.notSaved
+        }
         return .result(dialog: "Added. Start whenever you're ready.")
+    }
+}
+
+enum AddTaskError: Error, CustomLocalizedStringResourceConvertible {
+    case notSaved
+
+    var localizedStringResource: LocalizedStringResource {
+        "Couldn't add it just now. Please open Gumption and try again."
     }
 }

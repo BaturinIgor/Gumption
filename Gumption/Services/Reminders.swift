@@ -24,8 +24,8 @@ enum Reminders {
             var s = Settings()
             if defaults.object(forKey: enabledKey) != nil { s.enabled = defaults.bool(forKey: enabledKey) }
             if defaults.object(forKey: countKey) != nil { s.perDay = min(max(defaults.integer(forKey: countKey), 1), maxPerDay) }
-            if defaults.object(forKey: morningHourKey) != nil { s.morningHour = defaults.integer(forKey: morningHourKey) }
-            if defaults.object(forKey: afternoonHourKey) != nil { s.afternoonHour = defaults.integer(forKey: afternoonHourKey) }
+            if defaults.object(forKey: morningHourKey) != nil { s.morningHour = min(max(defaults.integer(forKey: morningHourKey), 0), 23) }
+            if defaults.object(forKey: afternoonHourKey) != nil { s.afternoonHour = min(max(defaults.integer(forKey: afternoonHourKey), 0), 23) }
             return s
         }
     }
@@ -64,7 +64,21 @@ enum Reminders {
         return lines[index % lines.count]
     }
 
+    @MainActor private static var queue: Task<Void, Never>?
+
+    /// Rebuilds the schedule. Calls are queued so two rebuilds never interleave.
+    @MainActor
     static func reschedule(focusedToday: Bool, hasOpenTasks: Bool) async {
+        let previous = queue
+        let task = Task {
+            await previous?.value
+            await rebuild(focusedToday: focusedToday, hasOpenTasks: hasOpenTasks)
+        }
+        queue = task
+        await task.value
+    }
+
+    private static func rebuild(focusedToday: Bool, hasOpenTasks: Bool) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(idPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: pending)
@@ -93,6 +107,8 @@ enum Reminders {
         UserDefaults.standard.set(true, forKey: permissionAskedKey)
         let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])) ?? false
         await MainActor.run { Analytics.shared.log("notification_permission", ["granted": granted]) }
+        // Asked right after a session: today already has a start, schedule from tomorrow.
+        if granted { await reschedule(focusedToday: true, hasOpenTasks: true) }
         return granted
     }
 }

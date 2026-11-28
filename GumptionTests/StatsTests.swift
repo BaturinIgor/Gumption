@@ -52,3 +52,19 @@ final class StatsTests: XCTestCase {
         XCTAssertEqual(WeekStats.formatDuration(160 * 60, locale: en), "2h 40m")
     }
 }
+
+final class SessionCapTests: XCTestCase {
+    func testForgottenSessionCountsOnlyPlannedPlusOvertime() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let record = SessionRecord(taskID: nil, startedAt: start, endedAt: nil, plannedSeconds: 120)
+        let threeDaysLater = start.addingTimeInterval(3 * 86_400)
+        XCTAssertEqual(record.seconds(now: threeDaysLater), 120 + FocusOutcome.overtimeCounted)
+        XCTAssertEqual(record.seconds(now: start.addingTimeInterval(60)), 60)
+    }
+
+    func testExpiry() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertFalse(FocusOutcome.isExpired(startedAt: start, plannedSeconds: 600, now: start.addingTimeInterval(600 + 59 * 60)))
+        XCTAssertTrue(FocusOutcome.isExpired(startedAt: start, plannedSeconds: 600, now: start.addingTimeInterval(600 + 61 * 60)))
+    }
+}
