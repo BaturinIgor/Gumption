@@ -73,6 +73,7 @@ struct FocusView: View {
                        onBreak: takeBreak,
                        onSwitch: switchTask)
                 .presentationDetents([.medium, .large])
+                .presentationBackground(Palette.background)
         }
         .sheet(item: $paywall) { PaywallView(trigger: $0) }
         .onChange(of: scenePhase) { _, phase in
@@ -420,6 +421,7 @@ struct StuckSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             Text("That's normal. Let's make it easier.")
                 .font(.system(.title2, design: .rounded, weight: .heavy))
+                .fixedSize(horizontal: false, vertical: true)
 
             Button(action: onAISmaller) {
                 Label("Split this step for me", systemImage: "wand.and.stars")
@@ -430,9 +432,11 @@ struct StuckSheet: View {
                 SectionLabel(text: "Or write a smaller step")
                 Text("What's the tiniest part of \u{201C}\(stepText)\u{201D}?")
                     .font(.callout).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     TextField("Just open the…", text: $smaller)
-                        .textFieldStyle(.roundedBorder)
+                        .padding(.horizontal, 14).frame(height: 48)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .submitLabel(.go)
                         .onSubmit { onSmallerStep(smaller) }
                     Button("Start") { onSmallerStep(smaller) }
@@ -445,7 +449,7 @@ struct StuckSheet: View {
             Button("Take a \(breakMinutes)-minute break", action: onBreak)
                 .buttonStyle(PrimaryButtonStyle(tint: Palette.accentSoft, foreground: Palette.accentInk))
             Button("Switch to another task", action: onSwitch)
-                .buttonStyle(PrimaryButtonStyle(tint: Palette.background, foreground: Palette.ink))
+                .buttonStyle(PrimaryButtonStyle(tint: Palette.surface, foreground: Palette.ink))
 
             Text("Your progress on this step is saved.")
                 .font(.footnote).foregroundStyle(Palette.muted)

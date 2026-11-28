@@ -22,7 +22,7 @@ struct WeekView: View {
                         ForEach(stats.days) { day in
                             VStack(spacing: 6) {
                                 RoundedRectangle(cornerRadius: 8)
-                                    .fill(day.focusMinutes == 0 ? Palette.background : Palette.accent)
+                                    .fill(day.focusMinutes == 0 ? Palette.surfaceMuted : Palette.accent)
                                     .frame(width: 28, height: max(8, 96 * CGFloat(day.focusMinutes) / CGFloat(maxMinutes)))
                                 Text(day.date, format: .dateTime.weekday(.narrow))
                                     .font(.caption).foregroundStyle(Palette.muted)
@@ -52,6 +52,7 @@ struct WeekView: View {
         }
         .background(Palette.background)
         .navigationTitle("Your week")
+        .analyticsScreen("week")
     }
 
     private func headline(_ stats: WeekStats) -> String {

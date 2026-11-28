@@ -38,10 +38,21 @@ enum ReviewPrompt {
         return true
     }
 
+    static let plusIntroShownKey = "plus.introShown"
+    static let plusIntroPendingKey = "plus.introPending"
+    /// The Plus intro shows once, after this many completed tasks: they already got value, never at launch.
+    static let plusIntroAfterTasks = 2
+
     /// The task-complete screen was closed with a happy outcome.
     static func taskCompleted() {
         let completed = defaults.integer(forKey: Key.completed) + 1
         defaults.set(completed, forKey: Key.completed)
+        if completed >= plusIntroAfterTasks, !defaults.bool(forKey: plusIntroShownKey), !PlusStore.shared.isPlus,
+           !Screenshots.isActive {
+            defaults.set(true, forKey: plusIntroShownKey)
+            defaults.set(true, forKey: plusIntroPendingKey)
+            return
+        }
         guard !Screenshots.isActive,
               allowed(completed: completed, days: defaults.integer(forKey: Key.days),
                       promptedVersion: defaults.string(forKey: Key.version), currentVersion: currentVersion,

@@ -8,6 +8,7 @@ struct TaskDetailView: View {
 
     @State private var newStep = ""
     @State private var focusing = false
+    @State private var showBreakdown = false
 
     private let energyLabels = [String(localized: "Low"), String(localized: "Some"), String(localized: "Lots")]
 
@@ -39,10 +40,17 @@ struct TaskDetailView: View {
             }
 
             Section {
+                if task.orderedSteps.isEmpty {
+                    Button { showBreakdown = true } label: {
+                        Label("Break it down into tiny steps", systemImage: "wand.and.stars")
+                            .font(.body.weight(.semibold))
+                    }
+                }
                 ForEach(task.orderedSteps) { step in
                     StepRow(step: step, isNext: step.id == task.nextStep?.id) { done in
                         TaskActions.setStepDone(step, done: done, in: context)
                     }
+                    .listRowSeparator(.hidden)
                 }
                 .onMove(perform: moveSteps)
 
@@ -55,7 +63,15 @@ struct TaskDetailView: View {
                     }
                 }
             } header: {
-                SectionLabel(text: "Steps")
+                HStack {
+                    SectionLabel(text: "Steps")
+                    Spacer()
+                    if !task.orderedSteps.isEmpty {
+                        Button { showBreakdown = true } label: {
+                            Label("Add AI steps", systemImage: "wand.and.stars").font(.footnote.weight(.semibold))
+                        }
+                    }
+                }
             }
 
             Section {
@@ -73,13 +89,21 @@ struct TaskDetailView: View {
             Button(startLabel) { focusing = true }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                .padding(.vertical, 8)
+                .background(Palette.background.opacity(0.94).ignoresSafeArea())
         }
         .toolbar { EditButton() }
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $focusing) {
             FocusView(task: task)
         }
+        .sheet(isPresented: $showBreakdown) {
+            BreakdownSheet(title: task.title) { steps in
+                TaskActions.addSteps(steps, to: task, in: context)
+            }
+            .presentationDetents([.large])
+        }
+        .analyticsScreen("task_detail")
     }
 
     private var startLabel: String {

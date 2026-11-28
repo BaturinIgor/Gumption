@@ -11,8 +11,7 @@ struct HomeView: View {
     @State private var focusTask: TaskItem?
     @State private var focusMinutes: Int?
     @State private var focusStuck = false
-    @State private var detailTask: TaskItem?
-    @State private var showWeek = false
+    @State private var path: [HomeDestination] = []
     @State private var lastRemoved: (task: TaskItem, parked: Bool)?
     @State private var showPick = false
     @State private var paywall: PaywallTrigger?
@@ -23,12 +22,18 @@ struct HomeView: View {
     @State private var router = AppRouter.shared
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if TrialReminder.showBanner(isTrial: store.activeIsTrial, endsAt: store.activeExpiration) {
                         TrialBanner(endsAt: store.activeExpiration ?? .now)
                     }
+
+                    Text(verbatim: "gumption")
+                        .font(.system(.headline, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Palette.accent)
+                        .accessibilityHidden(true)
+                        .padding(.bottom, -10)
 
                     Text(tasks.isEmpty ? "What's one thing you've been putting off?" : "What's one thing?")
                         .font(.system(.largeTitle, design: .rounded, weight: .heavy))
@@ -64,25 +69,35 @@ struct HomeView: View {
             .background(Palette.background.ignoresSafeArea())
             .foregroundStyle(Palette.ink)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("gumption")
-                        .font(.system(.headline, design: .rounded, weight: .heavy))
-                        .foregroundStyle(Palette.accent)
-                        .accessibilityAddTraits(.isHeader)
-                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink { WeekView() } label: { Image(systemName: "chart.bar.xaxis") }
+                    NavigationLink(value: HomeDestination.week) { Image(systemName: "chart.bar.xaxis") }
                         .accessibilityLabel("Your week")
-                    NavigationLink { SettingsView() } label: { Image(systemName: "gearshape") }
+                    NavigationLink(value: HomeDestination.settings) { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                 }
             }
             .fullScreenCover(item: $focusTask) { task in
                 FocusView(task: task, minutes: focusMinutes, openStuck: focusStuck)
             }
-            .onChange(of: focusTask == nil) { _, closed in if closed { focusMinutes = nil; focusStuck = false } }
-            .navigationDestination(item: $detailTask) { TaskDetailView(task: $0) }
-            .navigationDestination(isPresented: $showWeek) { WeekView() }
+            .onChange(of: focusTask == nil) { _, closed in
+                guard closed else { return }
+                focusMinutes = nil
+                focusStuck = false
+                if UserDefaults.standard.bool(forKey: ReviewPrompt.plusIntroPendingKey) {
+                    UserDefaults.standard.set(false, forKey: ReviewPrompt.plusIntroPendingKey)
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(700))
+                        paywall = .intro
+                    }
+                }
+            }
+            .navigationDestination(for: HomeDestination.self) { destination in
+                switch destination {
+                case .detail(let task): TaskDetailView(task: task)
+                case .week: WeekView()
+                case .settings: SettingsView()
+                }
+            }
             .sheet(isPresented: $showPick) {
                 PickSheet(tasks: tasks) { task in
                     showPick = false
@@ -109,7 +124,7 @@ struct HomeView: View {
             }
             .onChange(of: router.pending) { _, _ in handleRoute() }
             .onAppear(perform: handleRoute)
-            .task { if Screenshots.isActive { ScreenshotData.route(context) } }
+            .task { if Screenshots.isActive { await ScreenshotData.route(context) } }
             .analyticsScreen("home")
         }
         .tint(Palette.accent)
@@ -303,11 +318,19 @@ struct HomeView: View {
         case .pick:
             if !tasks.isEmpty { showPick = true }
         case .detail(let id):
-            detailTask = try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == id })).first
+            if let task = try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.id == id })).first {
+                path = [.detail(task)]
+            }
         case .week:
-            showWeek = true
+            path = [.week]
         }
     }
+}
+
+enum HomeDestination: Hashable {
+    case detail(TaskItem)
+    case week
+    case settings
 }
 
 enum HomeQueries {
@@ -336,9 +359,7 @@ struct TaskRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            NavigationLink {
-                TaskDetailView(task: task)
-            } label: {
+            NavigationLink(value: HomeDestination.detail(task)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title)
                         .font(.body.weight(.semibold))
@@ -347,7 +368,10 @@ struct TaskRow: View {
                     if let next = task.nextStep {
                         Text("Next: \(next.text)").font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
                     } else {
-                        Text(Energy(rawValue: task.energy)?.label ?? "").font(.footnote).foregroundStyle(Palette.muted)
+                        if let energy = Energy(rawValue: task.energy) {
+                            Label(energy.needsLabel, systemImage: energy.symbol)
+                                .font(.footnote).foregroundStyle(Palette.muted)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

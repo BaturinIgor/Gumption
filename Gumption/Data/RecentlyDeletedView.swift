@@ -36,6 +36,7 @@ struct RecentlyDeletedView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.background)
         .navigationTitle("Recently deleted")
+        .analyticsScreen("recently_deleted")
     }
 
     private func detail(_ task: TaskItem) -> String {

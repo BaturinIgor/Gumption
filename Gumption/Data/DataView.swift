@@ -77,6 +77,7 @@ struct DataView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.background)
         .navigationTitle("Your data")
+        .analyticsScreen("your_data")
         .fileExporter(isPresented: $showExporter, document: exportDocument,
                       contentType: exportType, defaultFilename: "Gumption") { result in
             if case .success = result { message = String(localized: "Exported.") }

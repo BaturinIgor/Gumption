@@ -13,6 +13,15 @@ enum Energy: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// How much energy a task needs, for list rows.
+    var needsLabel: String {
+        switch self {
+        case .low: String(localized: "Easy start")
+        case .some: String(localized: "Needs some energy")
+        case .lots: String(localized: "Needs lots of energy")
+        }
+    }
+
     var symbol: String {
         switch self {
         case .low: "battery.25percent"
