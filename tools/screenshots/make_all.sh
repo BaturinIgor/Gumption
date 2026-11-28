@@ -10,6 +10,7 @@ LANGS=("$@")
 [ ${#LANGS[@]} -eq 0 ] && LANGS=(en de fr es it pt-BR nl sv da nb fi pl cs tr ja ko zh-Hans zh-Hant ru uk)
 
 swiftc -O tools/screenshots/compose.swift -o build/compose 2>/dev/null
+swiftc -O tools/screenshots/check.swift -o build/check 2>/dev/null
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
 xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 xcrun simctl status_bar "$DEVICE" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
@@ -36,13 +37,20 @@ for LANG_CODE in "${LANGS[@]}"; do
   META="docs/appstore/$LANG_CODE.json"
   OUT="docs/appstore/screenshots/$LANG_CODE"
   mkdir -p "$OUT" build/raw
+  # Warm-up launch: the first launch in a new language is slow and would miss the scene.
+  SHOOT_WAIT=8 tools/shoot.sh home "$LANG_CODE" build/raw/warmup.png "$DEVICE" "$(locale_for "$LANG_CODE")"
   COUNT=$(python3 -c "import json;print(len(json.load(open('$META'))['screenshots']))")
   for ((i = 0; i < COUNT; i++)); do
     read -r SCENE < <(python3 -c "import json;print(json.load(open('$META'))['screenshots'][$i]['scene'])")
     TITLE=$(python3 -c "import json;print(json.load(open('$META'))['screenshots'][$i]['title'])")
     SUB=$(python3 -c "import json;print(json.load(open('$META'))['screenshots'][$i]['subtitle'])")
     RAW="build/raw/$LANG_CODE-$SCENE.png"
-    SHOOT_WAIT="${SHOOT_WAIT:-6}" tools/shoot.sh "$SCENE" "$LANG_CODE" "$RAW" "$DEVICE" "$(locale_for "$LANG_CODE")"
+    for attempt in 1 2 3; do
+      SHOOT_WAIT=$(( ${SHOOT_WAIT:-7} + attempt * 2 )) tools/shoot.sh "$SCENE" "$LANG_CODE" "$RAW" "$DEVICE" "$(locale_for "$LANG_CODE")"
+      if build/check "$RAW" "$SCENE" >/dev/null; then break; fi
+      echo "  retry $LANG_CODE $SCENE ($attempt)"
+      [ "$attempt" = 3 ] && echo "  FAILED $LANG_CODE $SCENE"
+    done
     build/compose "$RAW" "$OUT/$((i + 1))-$SCENE.png" "$TITLE" "$SUB" "$(theme "$SCENE")"
   done
   echo "$LANG_CODE: $COUNT screenshots"

@@ -26,7 +26,7 @@ What is done in code is ticked. The unticked items need the owner's accounts or 
   - Data collected: **Usage Data → Product Interaction**, used for **Analytics**, **not linked** to identity, **not used for tracking**.
   - Nothing else (task content stays in the user's iCloud and on device).
 - [ ] Age rating: 4+. Content rights: no third-party content.
-- [ ] Metadata and screenshots for every language: `docs/appstore/<lang>.json` and `docs/appstore/screenshots/<lang>/` (1320×2868, the 6.9" size; App Store scales them for smaller iPhones).
+- [ ] Metadata and screenshots for every language: `docs/appstore/<lang>.json`; screenshots are generated into `docs/appstore/screenshots/<lang>/` by `tools/screenshots/make_all.sh` (1320×2868, the 6.9" size; App Store scales them for smaller iPhones; not committed, about 200 MB).
 - [ ] App Review notes (suggested): "AI features use Apple Intelligence on device (Foundation Models). On devices without it, the app uses built-in step templates. Free tier: 3 AI breakdowns and 3 AI buddy sessions a day. Plus removes the limit. No login required."
 
 ## 3. Firebase / GA4 (owner)

@@ -73,7 +73,7 @@ enum ScreenshotData {
     /// Opens the screen for the requested scene.
     static func route(_ context: ModelContext) async {
         // Let the navigation stack settle first; pushing during launch leaves an empty page.
-        try? await Task.sleep(for: .milliseconds(600))
+        try? await Task.sleep(for: .milliseconds(1500))
         switch Screenshots.scene {
         case "focus", "stuck": AppRouter.shared.pending = .focus(kitchenID, stuck: false)
         case "detail": AppRouter.shared.pending = .detail(kitchenID)
