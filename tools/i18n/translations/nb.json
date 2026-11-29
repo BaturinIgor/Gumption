@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus avsluttes %@.",
   "Renews automatically at the price above until you cancel.": "Fornyes automatisk til prisen over til du sier opp.",
-  "Use the safety copy from %@": "Bruk sikkerhetskopien fra %@"
+  "Use the safety copy from %@": "Bruk sikkerhetskopien fra %@",
+  "Your plan": "Din plan",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Livstid avslutter ikke abonnementet ditt. Avslutt det under «Administrer eller avslutt»."
  },
  "extra": {
   "InfoPlist": {

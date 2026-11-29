@@ -451,7 +451,9 @@
   },
   "Plus ends %@.": "Plus končí %@.",
   "Renews automatically at the price above until you cancel.": "Automaticky se obnovuje za cenu výše, dokud ho nezrušíš.",
-  "Use the safety copy from %@": "Použít zálohu z %@"
+  "Use the safety copy from %@": "Použít zálohu z %@",
+  "Your plan": "Tvůj plán",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Volba „Doživotně“ nezruší tvoje předplatné. Zrušíš ho v „Spravovat nebo zrušit“."
  },
  "extra": {
   "InfoPlist": {

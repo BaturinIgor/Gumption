@@ -1494,6 +1494,14 @@
   "Yours forever. Thank you!": {
    "type": "simple",
    "en": "Yours forever. Thank you!"
+  },
+  "Your plan": {
+   "type": "simple",
+   "en": "Your plan"
+  },
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": {
+   "type": "simple",
+   "en": "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel."
   }
  },
  "extra": {

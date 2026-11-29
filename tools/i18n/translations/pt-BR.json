@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "O Plus termina em %@.",
   "Renews automatically at the price above until you cancel.": "Renova automaticamente pelo preço acima até você cancelar.",
-  "Use the safety copy from %@": "Usar a cópia de segurança de %@"
+  "Use the safety copy from %@": "Usar a cópia de segurança de %@",
+  "Your plan": "Seu plano",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "O Vitalício não cancela sua assinatura. Cancele em “Gerenciar ou cancelar”."
  },
  "extra": {
   "InfoPlist": {

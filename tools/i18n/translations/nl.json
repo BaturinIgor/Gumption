@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus stopt op %@.",
   "Renews automatically at the price above until you cancel.": "Wordt automatisch verlengd tegen de prijs hierboven tot je opzegt.",
-  "Use the safety copy from %@": "Reservekopie van %@ gebruiken"
+  "Use the safety copy from %@": "Reservekopie van %@ gebruiken",
+  "Your plan": "Jouw abonnement",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Levenslang zegt je abonnement niet op. Doe dat via ‘Beheer of zeg op’."
  },
  "extra": {
   "InfoPlist": {

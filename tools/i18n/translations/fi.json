@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus päättyy %@.",
   "Renews automatically at the price above until you cancel.": "Uusiutuu automaattisesti yllä olevaan hintaan, kunnes peruutat.",
-  "Use the safety copy from %@": "Käytä varmuuskopiota (%@)"
+  "Use the safety copy from %@": "Käytä varmuuskopiota (%@)",
+  "Your plan": "Sinun tilauksesi",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Elinikäinen ei peru tilaustasi. Peru se kohdassa ”Hallitse tai peru”."
  },
  "extra": {
   "InfoPlist": {

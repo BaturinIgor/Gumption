@@ -451,7 +451,9 @@
   },
   "Plus ends %@.": "Plus закончится %@.",
   "Renews automatically at the price above until you cancel.": "Продлевается автоматически по цене выше, пока не отменишь.",
-  "Use the safety copy from %@": "Взять резервную копию от %@"
+  "Use the safety copy from %@": "Взять резервную копию от %@",
+  "Your plan": "Ваш план",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Покупка «Навсегда» не отменяет подписку. Отменить её можно в «Управлять или отменить»."
  },
  "extra": {
   "InfoPlist": {

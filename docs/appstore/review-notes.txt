@@ -1,0 +1,31 @@
+1. SCREEN RECORDING
+Attached in App Review Information: one continuous recording on a physical iPhone 16, starting with the app launch. The app has no accounts (no registration, login or deletion flow) and no content shared between users, so there is nothing to report or block.
+
+2. PURPOSE AND AUDIENCE
+Gumption is a productivity app for people who find it hard to start tasks, especially people with ADHD. Ordinary to-do apps ask for a lot of setup and make users feel bad about unfinished tasks. Gumption helps with the moment of starting: capture a task by text or voice, split it into tiny steps, and start a visual focus timer with a supportive on-screen "buddy". No streaks, no overdue labels. The timer, tasks, widgets and data export are free. It is not a medical app and does not diagnose, treat or give medical advice.
+
+3. HOW TO ACCESS THE FEATURES (no login or sample files needed)
+- First launch: tap any suggested idea; a focus session starts at once.
+- Add a task: type in the field at the top and tap +, or tap the microphone (asks for microphone and speech recognition access).
+- Steps: tap a task, then "Break it down into tiny steps", then "Use these steps".
+- Focus: tap Start. "I'm stuck" offers a smaller step, a break or another task; "Done" completes the step. With Live Activities allowed, the timer also shows on the Lock Screen and in the Dynamic Island.
+- "Pick for me": choose your energy level and get one task.
+- Weekly summary and Settings: buttons at the top of the main screen. Data sync status, export and import: Settings > iCloud sync and backups.
+- In-app purchases: Settings > Try Gumption Plus. Yearly and monthly subscriptions (one free week for new subscribers) and a lifetime purchase. Restore purchases, Privacy and Terms are at the bottom of that screen.
+- What Plus unlocks: free users get 3 AI breakdowns and 3 AI buddy sessions a day; Plus removes both limits.
+
+IMPORTANT: to see AI and the purchases, please use an iPhone that supports Apple Intelligence, on iOS 26 or later, with Apple Intelligence turned on and the app in a supported language such as English. Where Apple Intelligence cannot run, the app uses built-in steps and buddy lines, and Plus is intentionally not offered, because there would be nothing to unlock. The rest of the app works on iOS 18 or later.
+
+4. EXTERNAL SERVICES
+- Apple Foundation Models (Apple Intelligence), on device: task steps and buddy lines. No third-party AI service is used.
+- Apple Speech: voice input. On device where available for the language; otherwise Apple processes the audio.
+- iCloud (CloudKit private database): sync of the user's own tasks. We run no server.
+- StoreKit 2 / App Store: all payments.
+- Google Analytics for Firebase: anonymous usage events in the App Store version, never task text, no IDFA, no tracking. Can be turned off in Settings > Privacy.
+- GitHub Pages hosts the privacy policy and website.
+
+5. REGIONAL DIFFERENCES
+The app is not offered in mainland China. Elsewhere no features or content are switched by region; the app is localized into 20 languages. The only differences come from availability: Apple Intelligence and on-device speech depend on device, iOS version, language and region as set by Apple, with the behavior described in section 3. Prices vary by storefront.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. Gumption is a general productivity tool, provides no medical services, and contains no protected third-party material.

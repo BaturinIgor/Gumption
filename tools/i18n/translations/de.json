@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus endet am %@.",
   "Renews automatically at the price above until you cancel.": "Verlängert sich automatisch zum oben genannten Preis, bis du kündigst.",
-  "Use the safety copy from %@": "Sicherungskopie vom %@ verwenden"
+  "Use the safety copy from %@": "Sicherungskopie vom %@ verwenden",
+  "Your plan": "Dein Tarif",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "„Dauerhaft“ kündigt dein Abo nicht. Kündige es unter „Verwalten oder kündigen“."
  },
  "extra": {
   "InfoPlist": {

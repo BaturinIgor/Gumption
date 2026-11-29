@@ -409,7 +409,9 @@
   },
   "Plus ends %@.": "Plus 将于 %@ 结束。",
   "Renews automatically at the price above until you cancel.": "按上方价格自动续订，直到你取消。",
-  "Use the safety copy from %@": "使用 %@ 的安全副本"
+  "Use the safety copy from %@": "使用 %@ 的安全副本",
+  "Your plan": "当前方案",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "购买“终身”不会取消你的订阅。请在“管理或取消”中取消。"
  },
  "extra": {
   "InfoPlist": {

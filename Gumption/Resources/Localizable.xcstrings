@@ -21031,6 +21031,124 @@
         }
       }
     },
+    "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volba „Doživotně“ nezruší tvoje předplatné. Zrušíš ho v „Spravovat nebo zrušit“."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livstid opsiger ikke dit abonnement. Opsig det under “Administrer eller opsig”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Dauerhaft“ kündigt dein Abo nicht. Kündige es unter „Verwalten oder kündigen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«De por vida» no cancela tu suscripción. Cancélala en «Gestionar o cancelar»."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elinikäinen ei peru tilaustasi. Peru se kohdassa ”Hallitse tai peru”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« À vie » ne résilie pas ton abonnement. Résilie-le dans « Gérer ou résilier »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“A vita” non disdice il tuo abbonamento. Disdicilo in “Gestisci o disdici”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りを購入してもサブスクリプションは解約されません。「管理・解約」から解約してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평생 이용을 구매해도 구독은 취소되지 않아요. ‘관리 또는 취소’에서 취소하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livstid avslutter ikke abonnementet ditt. Avslutt det under «Administrer eller avslutt»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levenslang zegt je abonnement niet op. Doe dat via ‘Beheer of zeg op’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakup „Dożywotnio” nie anuluje subskrypcji. Anulujesz ją w „Zarządzaj lub anuluj”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Vitalício não cancela sua assinatura. Cancele em “Gerenciar ou cancelar”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупка «Навсегда» не отменяет подписку. Отменить её можно в «Управлять или отменить»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livstid avslutar inte din prenumeration. Avsluta den under ”Hantera eller avsluta”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ömür boyu” aboneliğini iptal etmez. “Yönet ya da iptal et” bölümünden iptal et."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупка «Назавжди» не скасовує підписку. Скасувати її можна в «Керувати або скасувати»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买“终身”不会取消你的订阅。请在“管理或取消”中取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買「永久」不會取消你的訂閱。請在「管理或取消」中取消。"
+          }
+        }
+      }
+    },
     "Listening…": {
       "localizations": {
         "cs": {
@@ -46205,6 +46323,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的下一小步。點一下開始。"
+          }
+        }
+      }
+    },
+    "Your plan": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tvůj plán"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din plan"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Tarif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinun tilauksesi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton forfait"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のプラン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 플랜"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din plan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouw abonnement"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój plan"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш план"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din plan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш план"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前方案"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前方案"
           }
         }
       }

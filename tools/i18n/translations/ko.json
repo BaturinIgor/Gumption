@@ -409,7 +409,9 @@
   },
   "Plus ends %@.": "Plus가 %@에 종료돼요.",
   "Renews automatically at the price above until you cancel.": "해지할 때까지 위 가격으로 자동 갱신돼요.",
-  "Use the safety copy from %@": "%@ 안전 사본 사용하기"
+  "Use the safety copy from %@": "%@ 안전 사본 사용하기",
+  "Your plan": "현재 플랜",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "평생 이용을 구매해도 구독은 취소되지 않아요. ‘관리 또는 취소’에서 취소하세요."
  },
  "extra": {
   "InfoPlist": {

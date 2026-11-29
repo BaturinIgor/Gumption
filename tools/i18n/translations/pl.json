@@ -451,7 +451,9 @@
   },
   "Plus ends %@.": "Plus kończy się %@.",
   "Renews automatically at the price above until you cancel.": "Odnawia się automatycznie w cenie podanej wyżej, dopóki nie anulujesz.",
-  "Use the safety copy from %@": "Użyj kopii zapasowej z %@"
+  "Use the safety copy from %@": "Użyj kopii zapasowej z %@",
+  "Your plan": "Twój plan",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Zakup „Dożywotnio” nie anuluje subskrypcji. Anulujesz ją w „Zarządzaj lub anuluj”."
  },
  "extra": {
   "InfoPlist": {

@@ -18,7 +18,6 @@ struct SettingsView: View {
     @State private var paywall: PaywallTrigger?
     @State private var feedback: Support.Kind?
     @State private var analyticsOn = Analytics.shared.isUserEnabled
-    @State private var showManage = false
 
     var body: some View {
         List {
@@ -133,7 +132,6 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .sheet(item: $paywall) { PaywallView(trigger: $0) }
         .sheet(item: $feedback) { FeedbackView(kind: $0).presentationDetents([.medium, .large]) }
-        .manageSubscriptionsSheet(isPresented: $showManage)
         .onChange(of: remindersOn) { _, _ in rescheduleReminders() }
         .onChange(of: remindersPerDay) { _, _ in rescheduleReminders() }
         .onChange(of: morningHour) { _, _ in rescheduleReminders() }
@@ -143,7 +141,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var plusRow: some View {
         if store.isPlus {
-            Button { if store.activeProductID == PlusStore.lifetimeID { paywall = .settings } else { showManage = true } } label: {
+            Button { paywall = .settings } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(Palette.saved)
                     VStack(alignment: .leading, spacing: 2) {

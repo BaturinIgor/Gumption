@@ -409,7 +409,9 @@
   },
   "Plus ends %@.": "Plusは%@に終了します。",
   "Renews automatically at the price above until you cancel.": "解約するまで、上記の価格で自動更新されます。",
-  "Use the safety copy from %@": "%@の安全コピーを使う"
+  "Use the safety copy from %@": "%@の安全コピーを使う",
+  "Your plan": "現在のプラン",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "買い切りを購入してもサブスクリプションは解約されません。「管理・解約」から解約してください。"
  },
  "extra": {
   "InfoPlist": {

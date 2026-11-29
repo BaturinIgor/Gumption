@@ -451,7 +451,9 @@
   },
   "Plus ends %@.": "Plus закінчиться %@.",
   "Renews automatically at the price above until you cancel.": "Подовжується автоматично за ціною вище, доки не скасуєш.",
-  "Use the safety copy from %@": "Взяти резервну копію від %@"
+  "Use the safety copy from %@": "Взяти резервну копію від %@",
+  "Your plan": "Ваш план",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "Покупка «Назавжди» не скасовує підписку. Скасувати її можна в «Керувати або скасувати»."
  },
  "extra": {
   "InfoPlist": {

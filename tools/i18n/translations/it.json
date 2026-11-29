@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus termina il %@.",
   "Renews automatically at the price above until you cancel.": "Si rinnova automaticamente al prezzo indicato finché non annulli.",
-  "Use the safety copy from %@": "Usa la copia di sicurezza del %@"
+  "Use the safety copy from %@": "Usa la copia di sicurezza del %@",
+  "Your plan": "Il tuo piano",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "“A vita” non disdice il tuo abbonamento. Disdicilo in “Gestisci o disdici”."
  },
  "extra": {
   "InfoPlist": {

@@ -423,7 +423,9 @@
   },
   "Plus ends %@.": "Plus %@ tarihinde sona eriyor.",
   "Renews automatically at the price above until you cancel.": "İptal edene kadar yukarıdaki fiyattan otomatik yenilenir.",
-  "Use the safety copy from %@": "%@ tarihli yedeği kullan"
+  "Use the safety copy from %@": "%@ tarihli yedeği kullan",
+  "Your plan": "Planın",
+  "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.": "“Ömür boyu” aboneliğini iptal etmez. “Yönet ya da iptal et” bölümünden iptal et."
  },
  "extra": {
   "InfoPlist": {

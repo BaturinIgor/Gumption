@@ -32,6 +32,12 @@ struct PaywallView: View {
                     header
                     if store.isPlus {
                         activePlan
+                        // A subscriber still sees every plan. A lifetime owner has nothing left to choose.
+                        if !ownsLifetime { plans }
+                        if selected == PlusStore.lifetimeID && !ownsLifetime {
+                            honestyLine("info.circle", "Lifetime doesn't cancel your subscription. Cancel it under Manage or cancel.")
+                                .font(.footnote).foregroundStyle(Palette.muted)
+                        }
                     } else if !assistant.status.canSellPlus {
                         unavailable
                     } else {
@@ -48,6 +54,17 @@ struct PaywallView: View {
                 if !store.isPlus && assistant.status.canSellPlus {
                     purchaseButton.padding(.horizontal, 20).padding(.vertical, 10)
                         .background(Palette.background.ignoresSafeArea())
+                } else if store.isPlus, !ownsLifetime, selected != store.activeProductID, selectedProduct != nil {
+                    Group {
+                        if selected == PlusStore.lifetimeID {
+                            purchaseButton
+                        } else {
+                            // Apple's sheet switches plans: the change may only start with the next period.
+                            Button("Manage subscription") { showManage = true }.buttonStyle(PrimaryButtonStyle())
+                        }
+                    }
+                    .padding(.horizontal, 20).padding(.vertical, 10)
+                    .background(Palette.background.ignoresSafeArea())
                 }
             }
             .background(Palette.background.ignoresSafeArea())
@@ -59,12 +76,19 @@ struct PaywallView: View {
                         .tint(Palette.muted)
                 }
             }
-            .task { await store.load() }
+            .task {
+                await store.load()
+                if let current = store.activeProductID { selected = current }
+            }
+            .onChange(of: store.activeProductID) { _, current in if let current { selected = current } }
+            .onChange(of: showManage) { _, shown in if !shown { Task { await store.load() } } }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .analyticsScreen("paywall")
             .onAppear { Analytics.shared.log("paywall_shown", ["trigger": trigger.rawValue]) }
         }
     }
+
+    private var ownsLifetime: Bool { store.activeProductID == PlusStore.lifetimeID }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -110,6 +134,7 @@ struct PaywallView: View {
             benefit("heart", "Supports a small, independent app", "No ads, no selling data. Ever.")
         }
         .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
@@ -143,7 +168,7 @@ struct PaywallView: View {
             }
             .frame(minHeight: 120)
         } else {
-            VStack(spacing: 10) {
+            EqualHeightStack(spacing: 10) {
                 if let yearly = store.yearly { planRow(yearly, badge: savingsBadge) }
                 if let monthly = store.monthly { planRow(monthly, badge: nil) }
                 if let lifetime = store.lifetime { planRow(lifetime, badge: nil) }
@@ -167,12 +192,10 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(planTitle(product)).font(.headline)
-                        if let badge {
-                            Text(badge)
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Palette.praiseSoft, in: Capsule())
-                                .foregroundStyle(Palette.praiseInk)
+                        if product.id == store.activeProductID {
+                            planBadge(String(localized: "Your plan"), Palette.savedSoft, Palette.saved)
+                        } else if let badge {
+                            planBadge(badge, Palette.praiseSoft, Palette.praiseInk)
                         }
                     }
                     Text(planDetail(product)).font(.footnote).foregroundStyle(Palette.muted)
@@ -181,12 +204,21 @@ struct PaywallView: View {
                 Text(product.displayPrice).font(.headline)
             }
             .padding(16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(isSelected ? Palette.accent : Palette.surfaceMuted, lineWidth: isSelected ? 2 : 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func planBadge(_ text: String, _ fill: Color, _ ink: Color) -> some View {
+        Text(text)
+            .font(.caption.weight(.bold))
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(fill, in: Capsule())
+            .foregroundStyle(ink)
     }
 
     private func planTitle(_ product: Product) -> String {
@@ -201,11 +233,11 @@ struct PaywallView: View {
         switch product.id {
         case PlusStore.yearlyID:
             let perMonth = store.monthlyEquivalent(of: product) ?? ""
-            return store.trialEligible && PlusStore.offersFreeWeek(product)
+            return !store.isPlus && store.trialEligible && PlusStore.offersFreeWeek(product)
                 ? String(localized: "7 days free, then \(product.displayPrice) a year (\(perMonth)/mo)")
                 : String(localized: "\(product.displayPrice) a year (\(perMonth)/mo)")
         case PlusStore.monthlyID:
-            return store.trialEligible && PlusStore.offersFreeWeek(product)
+            return !store.isPlus && store.trialEligible && PlusStore.offersFreeWeek(product)
                 ? String(localized: "7 days free, then \(product.displayPrice) a month")
                 : String(localized: "\(product.displayPrice) a month")
         default:
@@ -278,6 +310,9 @@ struct PaywallView: View {
                      : "Renews \(end.formatted(date: .abbreviated, time: .omitted)).")
                     .foregroundStyle(Palette.muted)
                 Button("Manage or cancel") { showManage = true }.tint(Palette.accent).foregroundStyle(Palette.accent).frame(minHeight: 44)
+            } else {
+                // Lifetime doesn't end an earlier subscription, so the way to cancel it stays here.
+                Button("Manage subscription") { showManage = true }.tint(Palette.accent).foregroundStyle(Palette.accent).frame(minHeight: 44)
             }
         }
         .padding(18)
@@ -294,5 +329,28 @@ struct PaywallView: View {
         }
         .font(.footnote)
         .tint(Palette.muted)
+    }
+}
+
+/// A column whose rows are all as wide as the column and as tall as the tallest one, in any language.
+struct EqualHeightStack: Layout {
+    var spacing: CGFloat
+
+    private func rowHeight(_ width: CGFloat?, _ subviews: Subviews) -> CGFloat {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let gaps = spacing * CGFloat(max(0, subviews.count - 1))
+        return CGSize(width: width, height: rowHeight(width, subviews) * CGFloat(subviews.count) + gaps)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let height = rowHeight(bounds.width, subviews)
+        for (i, view) in subviews.enumerated() {
+            view.place(at: CGPoint(x: bounds.minX, y: bounds.minY + CGFloat(i) * (height + spacing)),
+                       proposal: ProposedViewSize(width: bounds.width, height: height))
+        }
     }
 }
