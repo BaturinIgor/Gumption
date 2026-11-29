@@ -18,6 +18,8 @@ If you leave "Share anonymous usage stats" on in Settings, the App Store version
 
 - These events **never contain what you write**: no task or step text, no names, no notes.
 - We do not collect your advertising identifier (IDFA), do not track you across apps and websites, and do not sell data.
+- When you buy Plus, an anonymous purchase event with the product, price and currency is sent. Payment details are never included.
+- Firebase uses a random installation identifier to count events, and Google may estimate your approximate region from the IP address.
 - Firebase may process the IP address of your device to deliver the events; Google's role is described at https://firebase.google.com/support/privacy.
 - You can switch statistics off at any time in Settings → Privacy. Turning it off also deletes the analytics identifier on your device.
 

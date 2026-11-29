@@ -23,7 +23,7 @@ What is done in code is ticked. The unticked items need the owner's accounts or 
   - Non-consumable `app.gumption.plus.lifetime`: $89.99.
   - Family Sharing off (turning it on cannot be undone). Add display names in the 20 languages (or at least en).
 - [ ] App Privacy (nutrition label):
-  - Data collected: **Usage Data → Product Interaction**, used for **Analytics**, **not linked** to identity, **not used for tracking**.
+  - Data collected: **Product Interaction, Purchase History, Device ID, Coarse Location, Other Diagnostic Data**, used for **Analytics**, **not linked** to identity, **not used for tracking**.
   - Nothing else (task content stays in the user's iCloud and on device).
 - [ ] Age rating: 4+. Content rights: no third-party content.
 - [ ] Metadata and screenshots for every language: `docs/appstore/<lang>.json`; screenshots are generated into `docs/appstore/screenshots/<lang>/` by `tools/screenshots/make_all.sh` (1320×2868, the 6.9" size; App Store scales them for smaller iPhones; not committed, about 200 MB).
