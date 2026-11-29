@@ -34,10 +34,10 @@ if not build:
     stop(f"build {BUILD} is not processed")
 print("build", BUILD, "ready")
 
-for _ in range(20):
+for _ in range(40):
     subs, iaps = state_of()
     states = {x["attributes"]["productId"]: x["attributes"]["state"] for x in subs + iaps}
-    if all(s in ("READY_TO_SUBMIT", "WAITING_FOR_REVIEW") for s in states.values()):
+    if all(s in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED") for s in states.values()):
         break
     time.sleep(15)
 print("purchases", states)
@@ -50,7 +50,7 @@ for x in iaps:
             r = asc.request("GET", path)
             d = r.json().get("data") if r.status_code == 200 else None
             print("  ", what, r.status_code, len(d) if isinstance(d, list) else (d or {}).get("attributes") and {k: v for k, v in d["attributes"].items() if k in ("assetDeliveryState", "fileName", "availableInNewTerritories")})
-if len(states) != 3 or not all(s in ("READY_TO_SUBMIT", "WAITING_FOR_REVIEW") for s in states.values()):
+if len(states) != 3 or not all(s in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED") for s in states.values()):
     stop("a purchase is not ready")
 
 versions, _ = asc.get_all(f"/v1/apps/{APP}/appStoreVersions", {"filter[platform]": "IOS"})
@@ -70,12 +70,16 @@ if not items:
 if problems:
     stop("version not accepted: " + " | ".join(problems))
 for s in subs:
-    if s["attributes"]["state"] == "READY_TO_SUBMIT":
+    if s["attributes"]["state"] in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED"):
         asc.create("subscriptionSubmissions", {}, {"subscription": ref("subscriptions", s["id"])}, s["attributes"]["productId"])
 for i in iaps:
-    if i["attributes"]["state"] == "READY_TO_SUBMIT":
+    if i["attributes"]["state"] in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED"):
         asc.create("inAppPurchaseSubmissions", {}, {"inAppPurchaseV2": ref("inAppPurchases", i["id"])}, i["attributes"]["productId"])
 if problems:
+    # Leave no half-made draft behind: the version page can't be edited while it sits in one.
+    for item in asc.get_all(f"/v1/reviewSubmissions/{sub['id']}/items")[0]:
+        print("draft item removed", asc.request("DELETE", f"/v1/reviewSubmissionItems/{item['id']}").status_code)
+    print("version", asc.request("GET", f"/v1/appStoreVersions/{version['id']}").json()["data"]["attributes"].get("appVersionState"))
     stop("purchases not attached: " + " | ".join(problems))
 r = asc.request("PATCH", f"/v1/reviewSubmissions/{sub['id']}", data=json.dumps({"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}}))
 print("SUBMIT", r.status_code, r.json()["data"]["attributes"].get("state") if r.status_code == 200 else describe(r))
