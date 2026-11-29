@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: DEHB Görev Arkadaşı",
+  "subtitle": "Odak sayacı, body doubling",
+  "keywords": "adhd,planner,odaklanma,erteleme,yapılacaklar,liste,pomodoro,rutin,görsel,zamanlayıcı,ders,dikkat",
+  "promotional_text": "Bir şeye takıldın mı? Başla'ya dokun. Gumption onu minicik adımlara böler ve ilkini yaparken yanında olur. Seri yok, suçluluk yok.",
+  "description": "Gumption başlamana yardım eder. Planlamana değil, düzenlemene değil: başlamana.\n\nDEHB yaşıyorsan bu hissi bilirsin: görev basit ama başlamak imkânsız gibi gelir. Gumption tam o an için yapıldı.\n\nİKİ DOKUNUŞLA BAŞLA\nYapacağın şeyi yaz ya da söyle. Başla'ya dokun. Sakin bir zamanlayıcı ve bir arkadaş hemen yanında.\n\nBÜYÜK GÖREV? MİNİCİK OLDU\nAI her görevi küçük, somut adımlara böler. İlki her zaman bir iki dakika sürer. Hâlâ büyük mü? “Daha küçük” düğmesine dokun. AI için Apple Intelligence'ın açık olduğu bir iPhone ve desteklenen bir dil gerekir. Diğerlerinde hazır adımlar sunulur.\n\nYANINDA BİR ARKADAŞ\nBirlikte çalışma (body doubling) gibi, cebinde. Arkadaşın başlarken selam verir, yarı yolda halini sorar ve sonunda nasıl geçtiğini sorar. Kamera yok, randevu yok.\n\nTAKILDIN MI? BU NORMAL\nTek dokunuş: daha küçük bir adım, kısa bir mola ya da başka bir görev. İlerlemen her zaman kaydedilir.\n\nENERJİN DÜŞÜK MÜ? BİZ SEÇERİZ\nGumption'a nasıl hissettiğini söyle, sana uyan tek bir görev al. Bütün liste değil.\n\nZAMANI GÖR\nZamanlayıcı Kilitli Ekran'da ve Dynamic Island'da durur. Uygulamayı açmadan Bitti'ye dokun. Widget'lar sıradaki küçük adımını gösterir.\n\nASLA UTANÇ YOK\nKırmızı yok, “gecikti” yok, sıfırlanan seriler yok. Dinlenme günleri normal. Bir aradan sonra Gumption seni sıcak bir şekilde karşılar ve eski görevleri senin için kenara toplar.\n\nVERİLERİN GÜVENDE\nHer şey anında kaydedilir ve özel iCloud'unla eşzamanlanır. Hesap yok. İstediğin zaman dışa aktar. Silinen görevler 30 gün bekler. AI, Apple Intelligence ile iPhone'unda çalışır; görevlerin oradan hiç çıkmaz.\n\nGUMPTION PLUS\nZamanlayıcı, görevler, widget'lar ve verilerin sonsuza dek ücretsiz. Plus ile sınırsız AI adım bölme ve her seansta arkadaşın yanında. Bir hafta ücretsiz dene; bitmeden 2 gün önce hatırlatırız. Tek dokunuşla iptal et.\n\nÖdeme Apple Kimliği hesabından alınır. Abonelikler, dönem bitiminden en az 24 saat önce iptal edilmedikçe otomatik olarak yenilenir. Abonelikleri Ayarlar'dan yönet.\nKoşullar: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nGizlilik: https://baturinigor.github.io/Gumption/privacy",
+  "whats_new": "Gumption'ın ilk sürümü. Bugün minicik bir şeye başla.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "2 dokunuşla her şeye başla",
+      "subtitle": "Sakin bir zamanlayıcı ve yanında bir arkadaş"
+    },
+    {
+      "scene": "detail",
+      "title": "Büyük görev? Minicik oldu.",
+      "subtitle": "Minicik adımlar. Önemli olan ilki."
+    },
+    {
+      "scene": "stuck",
+      "title": "Takıldın mı? Bu normal.",
+      "subtitle": "Daha küçük adım, mola ya da geçiş. Suçluluk yok."
+    },
+    {
+      "scene": "pick",
+      "title": "Enerji düşük mü? Biz seçeriz.",
+      "subtitle": "Şu an nasıl hissettiğine uyan tek görev"
+    },
+    {
+      "scene": "home",
+      "title": "Kaybolmadan yakala",
+      "subtitle": "Yaz ya da söyle. Klasör yok, tarih yok."
+    },
+    {
+      "scene": "week",
+      "title": "Seri yok. Utanç yok.",
+      "subtitle": "Neye başladığını gör. Dinlenme günü de sayılır."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: TDAH, tareas ya",
+  "subtitle": "Temporizador y body doubling",
+  "keywords": "planner,concentración,estudio,procrastinar,pendientes,lista,pomodoro,rutina,adhd,enfoque,agenda,todo",
+  "promotional_text": "¿Atascado con algo? Toca Empezar. Gumption lo divide en pasos diminutos y te acompaña mientras haces el primero. Sin rachas, sin culpa.",
+  "description": "Gumption te ayuda a empezar. No a planificar, no a organizar: a empezar.\n\nSi tienes TDAH, conoces la sensación: la tarea es sencilla, pero empezarla parece imposible. Gumption está hecho justo para ese momento.\n\nEMPIEZA EN DOS TOQUES\nEscribe o di la tarea. Toca Empezar. Un temporizador tranquilo y un compañero están ahí contigo.\n\n¿TAREA GRANDE? HECHA MINI\nLa IA divide cualquier tarea en pasos pequeños y concretos. El primero siempre lleva un minuto o dos. ¿Sigue siendo mucho? Toca «Pasos más pequeños». La IA necesita un iPhone con Apple Intelligence activada y un idioma compatible. En los demás hay pasos ya preparados.\n\nUN COMPAÑERO A TU LADO\nComo el body doubling, en tu bolsillo. Tu compañero te saluda al empezar, se asoma a mitad de camino y te pregunta qué tal fue. Sin cámara, sin citas.\n\n¿ATASCADO? ES NORMAL\nUn toque: un paso más pequeño, un descanso corto u otra tarea. Tu progreso siempre queda guardado.\n\n¿POCA ENERGÍA? ELEGIMOS NOSOTROS\nCuéntale a Gumption cómo te sientes y recibe una tarea que encaje. No toda la lista.\n\nTIEMPO QUE PUEDES VER\nEl temporizador está en la pantalla bloqueada y en la Dynamic Island. Toca Hecho sin abrir la app. Los widgets muestran tu siguiente pasito.\n\nSIN VERGÜENZA, NUNCA\nNada de rojo, nada de «atrasado», nada de rachas que se reinician. Los días de descanso son normales. Después de un descanso, Gumption te da la bienvenida y ordena las tareas antiguas por ti.\n\nTUS DATOS ESTÁN A SALVO\nTodo se guarda al instante y se sincroniza con tu iCloud privado. Sin cuenta. Exporta cuando quieras. Las tareas eliminadas esperan 30 días. La IA funciona en tu iPhone con Apple Intelligence, así que tus tareas nunca salen de él.\n\nGUMPTION PLUS\nEl temporizador, las tareas, los widgets y tus datos son gratis para siempre. Plus te da desgloses con IA ilimitados y tu compañero en cada sesión. Pruébalo gratis una semana; te avisamos 2 días antes de que termine. Cancela con un toque.\n\nEl pago se carga a tu ID de Apple. Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo. Gestiónalas en Ajustes.\nTérminos: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacidad: https://baturinigor.github.io/Gumption/privacy",
+  "whats_new": "La primera versión de Gumption. Empieza hoy algo pequeñito.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Empieza en 2 toques",
+      "subtitle": "Un temporizador tranquilo y un compañero a tu lado"
+    },
+    {
+      "scene": "detail",
+      "title": "¿Tarea grande? Hecha mini.",
+      "subtitle": "Pasos diminutos. Solo importa el primero."
+    },
+    {
+      "scene": "stuck",
+      "title": "¿Atascado? Es normal.",
+      "subtitle": "Un paso más pequeño, un descanso u otra. Sin culpa."
+    },
+    {
+      "scene": "pick",
+      "title": "¿Poca energía? Elegimos.",
+      "subtitle": "Una tarea que encaja con cómo estás ahora"
+    },
+    {
+      "scene": "home",
+      "title": "Atrápala antes de que se vaya",
+      "subtitle": "Escríbela o dila. Sin carpetas, sin fechas."
+    },
+    {
+      "scene": "week",
+      "title": "Sin rachas. Sin culpa.",
+      "subtitle": "Mira lo que empezaste. Descansar también cuenta."
+    }
+  ]
+}

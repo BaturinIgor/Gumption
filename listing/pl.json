@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: zadania przy ADHD",
+  "subtitle": "Timer skupienia i kumpel obok",
+  "keywords": "planner,planer,skupienie,lista,prokrastynacja,koncentracja,pomodoro,rutyna,nauka,todo,nawyki",
+  "promotional_text": "Coś stoi w miejscu? Stuknij Start. Gumption podpowie malutkie kroki i posiedzi z tobą przy pierwszym. Bez serii, bez poczucia winy.",
+  "description": "Gumption pomaga ci zacząć. Nie planować, nie organizować: zacząć.\n\nJeśli masz ADHD, znasz to uczucie: zadanie jest proste, ale zabranie się do niego wydaje się niemożliwe. Gumption powstało właśnie na ten moment.\n\nSTART W DWA STUKNIĘCIA\nWpisz albo powiedz, o co chodzi. Stuknij Start. Spokojny minutnik i kumpel są od razu przy tobie.\n\nDUŻE ZADANIE? MALUTKIE KROKI\nGumption podpowie gotowe, małe kroki do twojego zadania. Pierwszy zawsze zajmuje minutę lub dwie. Nie pasuje? Zmień krok po swojemu.\n\nKUMPEL OBOK CIEBIE\nJak body doubling, tylko w kieszeni. Kumpel wita cię na starcie, zagląda w połowie i pyta, jak poszło. Bez kamery, bez umawiania się.\n\nUTKNĘŁO? TO NORMALNE\nJedno stuknięcie: mniejszy krok, krótka przerwa albo inne zadanie. Twój postęp jest zawsze zapisany.\n\nMAŁO ENERGII? WYBIERZEMY ZA CIEBIE\nPowiedz Gumption, jak się czujesz, i dostań jedno pasujące zadanie. Nie całą listę.\n\nCZAS, KTÓRY WIDAĆ\nMinutnik jest na Ekranie blokady i w Dynamic Island. Stuknij Gotowe bez otwierania aplikacji. Widżety pokazują twój następny malutki krok.\n\nŻADNEGO WSTYDU\nBez czerwieni, bez „zaległych”, bez serii, które się zerują. Dni odpoczynku są normalne. Po przerwie Gumption wita cię z powrotem i sam odkłada stare zadania na bok.\n\nTWOJE DANE SĄ BEZPIECZNE\nWszystko zapisuje się od razu i synchronizuje z twoim prywatnym iCloud. Bez konta. Eksport w każdej chwili. Usunięte zadania czekają 30 dni.\n\nGUMPTION PLUS\nMinutnik, zadania, widżety, gotowe kroki i twoje dane są darmowe na zawsze. Plus znosi limit AI i jest dostępny tylko tam, gdzie działa Apple Intelligence. Po polsku jeszcze jej nie ma, więc nie ma za co płacić.\n\nPłatność zostanie pobrana z konta Apple ID. Subskrypcje odnawiają się automatycznie, jeśli nie zostaną anulowane co najmniej 24 godziny przed końcem okresu. Zarządzaj nimi w Ustawieniach.\nWarunki: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrywatność: https://baturinigor.github.io/Gumption/privacy",
+  "whats_new": "Pierwsza wersja Gumption. Zacznij dziś coś malutkiego.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Start w 2 stuknięcia",
+      "subtitle": "Spokojny minutnik i kumpel tuż obok"
+    },
+    {
+      "scene": "detail",
+      "title": "Duże zadanie? Malutkie kroki.",
+      "subtitle": "Malutkie kroki. Liczy się tylko pierwszy."
+    },
+    {
+      "scene": "stuck",
+      "title": "Utknęło? To normalne.",
+      "subtitle": "Mniejszy krok, przerwa albo zmiana. Bez winy."
+    },
+    {
+      "scene": "pick",
+      "title": "Mało energii? Wybierzemy.",
+      "subtitle": "Jedno zadanie dopasowane do tego, jak się czujesz"
+    },
+    {
+      "scene": "home",
+      "title": "Złap myśl, zanim ucieknie",
+      "subtitle": "Wpisz albo powiedz. Bez folderów, bez dat."
+    },
+    {
+      "scene": "week",
+      "title": "Bez serii. Bez wstydu.",
+      "subtitle": "Zobacz, co zaczęte. Dni odpoczynku też się liczą."
+    }
+  ]
+}

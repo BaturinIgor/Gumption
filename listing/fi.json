@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: ADHD tehtävät",
+  "subtitle": "Keskittymisajastin ja kaveri",
+  "keywords": "fokus,ajastin,tehtävälista,muistilista,kalenteri,vitkastelu,pomodoro,rutiini,add,planner,todo",
+  "promotional_text": "Jumissa jonkin kanssa? Napauta Aloita. Gumption ehdottaa pikkuruisia askelia ja on seuranasi, kun teet ensimmäisen. Ei putkia, ei syyllisyyttä.",
+  "description": "Gumption auttaa sinua aloittamaan. Ei suunnittelemaan, ei järjestelemään: aloittamaan.\n\nJos sinulla on ADHD, tiedät tunteen: tehtävä on yksinkertainen, mutta sen aloittaminen tuntuu mahdottomalta. Gumption on tehty juuri sitä hetkeä varten.\n\nALOITA KAHDELLA NAPAUTUKSELLA\nKirjoita tai sano asia. Napauta Aloita. Rauhallinen ajastin ja kaveri ovat heti kanssasi.\n\nISO TEHTÄVÄ? NYT PIENI\nGumption ehdottaa valmiita pieniä askelia tehtävääsi. Ensimmäinen vie aina vain minuutin tai kaksi. Eikö sovi? Muokkaa askelta.\n\nKAVERI VIERELLÄSI\nKuin body doubling, mutta taskussa. Kaverisi tervehtii, kun aloitat, käy puolivälissä katsomassa ja kysyy lopuksi, miten meni. Ei kameraa, ei ajanvarausta.\n\nJUMISSA? SE ON NORMAALIA\nYksi napautus: pienempi askel, lyhyt tauko tai toinen tehtävä. Edistymisesi tallentuu aina.\n\nVÄHÄN VIRTAA? ME VALITSEMME\nKerro Gumptionille, miltä sinusta tuntuu, niin saat yhden sopivan tehtävän. Et koko listaa.\n\nAIKA, JONKA NÄET\nAjastin näkyy lukitusnäytöllä ja Dynamic Islandissa. Napauta Valmis avaamatta appia. Widgetit näyttävät seuraavan pienen askeleesi.\n\nEI HÄPEÄÄ, KOSKAAN\nEi punaista, ei ”myöhässä”, ei nollautuvia putkia. Lepopäivät ovat normaaleja. Tauon jälkeen Gumption toivottaa sinut tervetulleeksi takaisin ja siivoaa vanhat tehtävät pois puolestasi.\n\nTIETOSI OVAT TURVASSA\nKaikki tallentuu heti ja synkronoituu yksityiseen iCloudiisi. Ei tiliä. Vie tiedot milloin vain. Poistetut tehtävät odottavat 30 päivää.\n\nGUMPTION PLUS\nAjastin, tehtävät, widgetit, valmiit askeleet ja tietosi ovat ilmaisia ikuisesti. Plus poistaa tekoälyn rajan, ja sitä myydään vain siellä, missä Apple Intelligence toimii. Suomeksi sitä ei vielä ole, joten maksettavaakaan ei ole.\n\nMaksu veloitetaan Apple ID -tililtäsi. Tilaukset uusiutuvat automaattisesti, ellei niitä peruta vähintään 24 tuntia ennen jakson päättymistä. Hallitse niitä Asetuksissa.\nEhdot: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nTietosuoja: https://baturinigor.github.io/Gumption/privacy",
+  "whats_new": "Gumptionin ensimmäinen versio. Aloita tänään jotain pientä.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Aloita kahdella napautuksella",
+      "subtitle": "Rauhallinen ajastin ja kaveri aivan vierelläsi"
+    },
+    {
+      "scene": "detail",
+      "title": "Iso tehtävä? Nyt pieni.",
+      "subtitle": "Pikkuruisia askelia, yksi kerrallaan"
+    },
+    {
+      "scene": "stuck",
+      "title": "Jumissa? Se on normaalia.",
+      "subtitle": "Pienempi askel, tauko tai vaihto. Ei syyllisyyttä."
+    },
+    {
+      "scene": "pick",
+      "title": "Vähän virtaa? Me valitsemme.",
+      "subtitle": "Yksi tehtävä, joka sopii tämänhetkiseen oloosi"
+    },
+    {
+      "scene": "home",
+      "title": "Nappaa se ennen kuin se katoaa",
+      "subtitle": "Kirjoita tai sano se. Ei kansioita, ei päivämääriä."
+    },
+    {
+      "scene": "week",
+      "title": "Ei putkia. Ei häpeää.",
+      "subtitle": "Näe, mitä aloitit. Lepopäivätkin lasketaan."
+    }
+  ]
+}

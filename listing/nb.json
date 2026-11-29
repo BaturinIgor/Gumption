@@ -1,0 +1,40 @@
+{
+  "name": "Gumption: Kom i gang med ADHD",
+  "subtitle": "Fokus timer & body doubling",
+  "keywords": "planlegger,kalender,oppgaver,huskeliste,utsettelse,prokrastinering,konsentrasjon,pomodoro,rutine,add",
+  "promotional_text": "Står du fast? Trykk på Start. Gumption deler det opp i bittesmå steg og sitter med deg mens du gjør det første. Ingen streaks, ingen skyldfølelse.",
+  "description": "Gumption hjelper deg å begynne. Ikke planlegge, ikke organisere: begynne.\n\nHar du ADHD, kjenner du følelsen: Oppgaven er enkel, men å begynne føles umulig. Gumption er laget for akkurat det øyeblikket.\n\nI GANG MED TO TRYKK\nSkriv eller si hva det er. Trykk på Start. En rolig tidtaker og en kompis er der sammen med deg.\n\nSTOR OPPGAVE? NÅ BITTELITEN\nAI deler opp hvilken som helst oppgave i små, konkrete steg. Det første tar alltid bare et minutt eller to. Fortsatt for stort? Trykk på «Mindre steg». AI krever en iPhone med Apple Intelligence slått på og et språk som støttes. Ellers får du ferdige steg.\n\nEN KOMPIS VED SIDEN AV DEG\nSom body doubling, rett i lomma. Kompisen sier hei når du begynner, sjekker inn halvveis og spør hvordan det gikk. Ikke noe kamera, ingen booking.\n\nSTÅR DU FAST? DET ER NORMALT\nEtt trykk: et mindre steg, en kort pause eller en annen oppgave. Fremgangen din lagres alltid.\n\nLITE ENERGI? VI VELGER\nFortell Gumption hvordan du har det, og få én oppgave som passer. Ikke hele listen.\n\nTID DU KAN SE\nTidtakeren ligger på Låst skjerm og i Dynamic Island. Trykk på Ferdig uten å åpne appen. Widgeter viser ditt neste lille steg.\n\nALDRI SKAM\nIkke noe rødt, ikke noe «forsinket», ingen streaks som nullstilles. Hviledager er normalt. Etter en pause ønsker Gumption deg velkommen tilbake og rydder bort gamle oppgaver for deg.\n\nDATAENE DINE ER TRYGGE\nAlt lagres med en gang og synkroniseres med din private iCloud. Ingen konto. Eksporter når du vil. Slettede oppgaver venter i 30 dager. AI kjører på iPhonen din med Apple Intelligence, så oppgavene dine forlater den aldri.\n\nGUMPTION PLUS\nTidtakeren, oppgavene, widgetene og dataene dine er gratis for alltid. Plus gir ubegrensede AI-oppdelinger og kompisen din i hver økt. Prøv gratis i en uke – vi minner deg på det 2 dager før den slutter. Avslutt med ett trykk.\n\nBetalingen belastes Apple-ID-en din. Abonnementer fornyes automatisk med mindre de avsluttes minst 24 timer før perioden er over. Administrer dem i Innstillinger.\nVilkår: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPersonvern: https://baturinigor.github.io/Gumption/privacy",
+  "whats_new": "Den første versjonen av Gumption. Begynn på noe bittelite i dag.",
+  "screenshots": [
+    {
+      "scene": "focus",
+      "title": "Kom i gang med 2 trykk",
+      "subtitle": "En rolig tidtaker og en kompis rett ved siden av deg"
+    },
+    {
+      "scene": "detail",
+      "title": "Stor oppgave? Nå bitteliten.",
+      "subtitle": "Bittesmå steg. Bare det første teller."
+    },
+    {
+      "scene": "stuck",
+      "title": "Står fast? Det er normalt.",
+      "subtitle": "Et mindre steg, en pause eller bytt. Ingen skyld."
+    },
+    {
+      "scene": "pick",
+      "title": "Lite energi? Vi velger.",
+      "subtitle": "Én oppgave som passer til hvordan du har det nå"
+    },
+    {
+      "scene": "home",
+      "title": "Fang den før den forsvinner",
+      "subtitle": "Skriv eller si den. Ingen mapper, ingen datoer."
+    },
+    {
+      "scene": "week",
+      "title": "Ingen streaks. Ingen skam.",
+      "subtitle": "Se hva du begynte på. Hviledager teller også."
+    }
+  ]
+}
