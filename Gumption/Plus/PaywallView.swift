@@ -277,7 +277,7 @@ struct PaywallView: View {
                      : store.activeIsTrial ? "Free week ends \(end.formatted(date: .abbreviated, time: .omitted))."
                      : "Renews \(end.formatted(date: .abbreviated, time: .omitted)).")
                     .foregroundStyle(Palette.muted)
-                Button("Manage or cancel") { showManage = true }
+                Button("Manage or cancel") { showManage = true }.tint(Palette.accent).foregroundStyle(Palette.accent).frame(minHeight: 44)
             }
         }
         .padding(18)

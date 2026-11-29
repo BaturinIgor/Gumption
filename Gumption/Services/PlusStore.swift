@@ -33,8 +33,12 @@ final class PlusStore {
         if Screenshots.isActive { return }
         updates = Task { [weak self] in
             for await result in Transaction.updates {
-                if case .verified(let t) = result { await t.finish() }
-                await self?.refresh()
+                if case .verified(let t) = result {
+                    await self?.refresh(justBought: t)
+                    await t.finish()
+                } else {
+                    await self?.refresh()
+                }
             }
         }
     }
@@ -59,11 +63,19 @@ final class PlusStore {
         await refresh()
     }
 
-    func refresh() async {
+    /// `justBought` is a purchase Apple has just verified. The entitlement list can lag behind it when it
+    /// was read earlier in the same run, and someone who has paid must get Plus at once.
+    func refresh(justBought: Transaction? = nil) async {
         var lifetime = false
         var best: Transaction?
+        var owned: [Transaction] = []
         for await result in Transaction.currentEntitlements {
-            guard case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil else { continue }
+            if case .verified(let t) = result { owned.append(t) }
+        }
+        if let justBought, !owned.contains(where: { $0.id == justBought.id }),
+           (justBought.expirationDate ?? .distantFuture) > .now { owned.append(justBought) }
+        for t in owned {
+            guard Self.productIDs.contains(t.productID), t.revocationDate == nil else { continue }
             if t.productID == Self.lifetimeID {
                 lifetime = true
             } else if (t.expirationDate ?? .distantPast) > (best?.expirationDate ?? .distantPast) {
@@ -132,8 +144,8 @@ final class PlusStore {
                     Analytics.shared.log("purchase_failed", ["item_id": product.id, "reason": "unverified"])
                     return .failed
                 }
+                await refresh(justBought: t)
                 await t.finish()
-                await refresh()
                 Analytics.shared.purchase(product)
                 return .purchased
             case .userCancelled:

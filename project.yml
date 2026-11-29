@@ -110,6 +110,8 @@ targets:
     platform: iOS
     sources:
       - GumptionTests
+      - path: Gumption/Resources/Gumption.storekit
+        buildPhase: resources
     dependencies:
       - target: Gumption
     settings:
