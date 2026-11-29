@@ -17,4 +17,4 @@ jobs:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
           echo OUT_BEGIN
-          "$RUNNER_TEMP/v/bin/python" -u submit.py 4
+          "$RUNNER_TEMP/v/bin/python" -u probe.py
