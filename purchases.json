@@ -1,0 +1,169 @@
+{
+ "bundleId": "app.gumption.Gumption",
+ "group": "Gumption Plus",
+ "trial": "ONE_WEEK",
+ "reviewNote": "Gumption Plus removes the daily limit on AI help (3 breakdowns and 3 buddy sessions a day are free). Open the paywall: Settings, Try Gumption Plus. Where Apple Intelligence is unavailable the app uses built-in steps. No login.",
+ "locales": {
+  "en-US": {
+   "group": "Gumption Plus",
+   "description": "Unlimited AI breakdowns",
+   "yearly": "Gumption Plus: Yearly",
+   "monthly": "Gumption Plus: Monthly",
+   "lifetime": "Gumption Plus: Lifetime"
+  },
+  "de-DE": {
+   "group": "Gumption Plus",
+   "description": "Unbegrenzte KI-Aufteilungen",
+   "yearly": "Gumption Plus: Jährlich",
+   "monthly": "Gumption Plus: Monatlich",
+   "lifetime": "Gumption Plus: Dauerhaft"
+  },
+  "fr-FR": {
+   "group": "Gumption Plus",
+   "description": "Découpages IA illimités",
+   "yearly": "Gumption Plus: Annuel",
+   "monthly": "Gumption Plus: Mensuel",
+   "lifetime": "Gumption Plus: À vie"
+  },
+  "es-ES": {
+   "group": "Gumption Plus",
+   "description": "Desgloses con IA ilimitados",
+   "yearly": "Gumption Plus: Anual",
+   "monthly": "Gumption Plus: Mensual",
+   "lifetime": "Gumption Plus: De por vida"
+  },
+  "it": {
+   "group": "Gumption Plus",
+   "description": "Suddivisioni IA illimitate",
+   "yearly": "Gumption Plus: Annuale",
+   "monthly": "Gumption Plus: Mensile",
+   "lifetime": "Gumption Plus: A vita"
+  },
+  "pt-BR": {
+   "group": "Gumption Plus",
+   "description": "Divisões com IA ilimitadas",
+   "yearly": "Gumption Plus: Anual",
+   "monthly": "Gumption Plus: Mensal",
+   "lifetime": "Gumption Plus: Vitalício"
+  },
+  "nl-NL": {
+   "group": "Gumption Plus",
+   "description": "Onbeperkt AI-opsplitsingen",
+   "yearly": "Gumption Plus: Jaarlijks",
+   "monthly": "Gumption Plus: Maandelijks",
+   "lifetime": "Gumption Plus: Levenslang"
+  },
+  "sv": {
+   "group": "Gumption Plus",
+   "description": "Obegränsade AI-uppdelningar",
+   "yearly": "Gumption Plus: Årsvis",
+   "monthly": "Gumption Plus: Månadsvis",
+   "lifetime": "Gumption Plus: Livstid"
+  },
+  "da": {
+   "group": "Gumption Plus",
+   "description": "Ubegrænsede AI-opdelinger",
+   "yearly": "Gumption Plus: Årligt",
+   "monthly": "Gumption Plus: Månedligt",
+   "lifetime": "Gumption Plus: Livstid"
+  },
+  "no": {
+   "group": "Gumption Plus",
+   "description": "Ubegrensede AI-oppdelinger",
+   "yearly": "Gumption Plus: Årlig",
+   "monthly": "Gumption Plus: Månedlig",
+   "lifetime": "Gumption Plus: Livstid"
+  },
+  "fi": {
+   "group": "Gumption Plus",
+   "description": "Rajattomasti tekoälypilkontaa",
+   "yearly": "Gumption Plus: Vuosittain",
+   "monthly": "Gumption Plus: Kuukausittain",
+   "lifetime": "Gumption Plus: Elinikäinen"
+  },
+  "pl": {
+   "group": "Gumption Plus",
+   "description": "Rozbicia AI bez limitu",
+   "yearly": "Gumption Plus: Rocznie",
+   "monthly": "Gumption Plus: Miesięcznie",
+   "lifetime": "Gumption Plus: Dożywotnio"
+  },
+  "cs": {
+   "group": "Gumption Plus",
+   "description": "Neomezené AI rozpisy",
+   "yearly": "Gumption Plus: Ročně",
+   "monthly": "Gumption Plus: Měsíčně",
+   "lifetime": "Gumption Plus: Doživotně"
+  },
+  "tr": {
+   "group": "Gumption Plus",
+   "description": "Sınırsız AI ile adımlara bölme",
+   "yearly": "Gumption Plus: Yıllık",
+   "monthly": "Gumption Plus: Aylık",
+   "lifetime": "Gumption Plus: Ömür boyu"
+  },
+  "ja": {
+   "group": "Gumption Plus",
+   "description": "AIステップ分けが無制限",
+   "yearly": "Gumption Plus: 年額",
+   "monthly": "Gumption Plus: 月額",
+   "lifetime": "Gumption Plus: 買い切り"
+  },
+  "ko": {
+   "group": "Gumption Plus",
+   "description": "AI 단계 나누기 무제한",
+   "yearly": "Gumption Plus: 연간",
+   "monthly": "Gumption Plus: 월간",
+   "lifetime": "Gumption Plus: 평생 이용"
+  },
+  "zh-Hans": {
+   "group": "Gumption Plus",
+   "description": "无限次 AI 拆解",
+   "yearly": "Gumption Plus: 按年",
+   "monthly": "Gumption Plus: 按月",
+   "lifetime": "Gumption Plus: 终身"
+  },
+  "zh-Hant": {
+   "group": "Gumption Plus",
+   "description": "無限次 AI 拆解",
+   "yearly": "Gumption Plus: 按年",
+   "monthly": "Gumption Plus: 按月",
+   "lifetime": "Gumption Plus: 永久"
+  },
+  "ru": {
+   "group": "Gumption Plus",
+   "description": "Безлимитная разбивка с ИИ",
+   "yearly": "Gumption Plus: Ежегодно",
+   "monthly": "Gumption Plus: Ежемесячно",
+   "lifetime": "Gumption Plus: Навсегда"
+  },
+  "uk": {
+   "group": "Gumption Plus",
+   "description": "Необмежені розбори ШІ",
+   "yearly": "Gumption Plus: Щороку",
+   "monthly": "Gumption Plus: Щомісяця",
+   "lifetime": "Gumption Plus: Назавжди"
+  }
+ },
+ "plans": [
+  {
+   "productId": "app.gumption.plus.yearly",
+   "referenceName": "Plus Yearly",
+   "period": "ONE_YEAR",
+   "usd": "39.99",
+   "level": 1
+  },
+  {
+   "productId": "app.gumption.plus.monthly",
+   "referenceName": "Plus Monthly",
+   "period": "ONE_MONTH",
+   "usd": "5.99",
+   "level": 1
+  }
+ ],
+ "lifetime": {
+  "productId": "app.gumption.plus.lifetime",
+  "referenceName": "Plus Lifetime",
+  "usd": "89.99"
+ }
+}
