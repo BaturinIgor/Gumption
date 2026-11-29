@@ -17,4 +17,4 @@ jobs:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
           echo OUT_BEGIN
-          "$RUNNER_TEMP/v/bin/python" -u create_purchases.py
+          "$RUNNER_TEMP/v/bin/python" -u availability.py
