@@ -1,86 +1,63 @@
-"""Send 1.0.0 to App Review: only the given build, only when every purchase is ready.
-Release stays manual after approval. Usage: submit.py <build number>"""
+"""Send 1.0.0 to App Review with its purchases: only the given build, and only if the version, the
+subscription group, both subscriptions and the lifetime purchase are all in the same submission.
+Usage: submit.py <build number>"""
 import json
 import sys
-import time
 
 import create_purchases as cp
-from create_purchases import describe, problems, ref
+from create_purchases import describe, ref
 
 APP, BUILD = "6838479482", sys.argv[1]
 asc = cp.Client()
 
 
-def stop(why):
-    print("STOP", why)
-    sys.exit(1)
+def all_(path, **kw):
+    return asc.get_all(path, kw or None)[0]
 
 
-def state_of():
-    g, _ = asc.get_all(f"/v1/apps/{APP}/subscriptionGroups")
-    subs, _ = asc.get_all(f"/v1/subscriptionGroups/{g[0]['id']}/subscriptions")
-    iaps, _ = asc.get_all(f"/v1/apps/{APP}/inAppPurchasesV2")
-    return subs, iaps
-
-
-build = None
-for _ in range(90):
-    builds, _x = asc.get_all("/v1/builds", {"filter[app]": APP, "filter[version]": BUILD})
-    build = next((b for b in builds if b["attributes"]["processingState"] == "VALID"), None)
-    if build:
-        break
-    time.sleep(20)
-if not build:
-    stop(f"build {BUILD} is not processed")
-print("build", BUILD, "ready")
-
-for _ in range(40):
-    subs, iaps = state_of()
-    states = {x["attributes"]["productId"]: x["attributes"]["state"] for x in subs + iaps}
-    if all(s in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED") for s in states.values()):
-        break
-    time.sleep(15)
-print("purchases", states)
-for x in iaps:
-    if x["attributes"]["state"] == "MISSING_METADATA":
-        i = x["id"]
-        print("  attributes", {k: v for k, v in x["attributes"].items() if k != "reviewNote"})
-        for what, path in (("localizations", f"/v2/inAppPurchases/{i}/inAppPurchaseLocalizations"), ("price", f"/v2/inAppPurchases/{i}/iapPriceSchedule"),
-                           ("availability", f"/v2/inAppPurchases/{i}/inAppPurchaseAvailability"), ("shot", f"/v2/inAppPurchases/{i}/appStoreReviewScreenshot")):
-            r = asc.request("GET", path)
-            d = r.json().get("data") if r.status_code == 200 else None
-            print("  ", what, r.status_code, len(d) if isinstance(d, list) else (d or {}).get("attributes") and {k: v for k, v in d["attributes"].items() if k in ("assetDeliveryState", "fileName", "availableInNewTerritories")})
-if len(states) != 3 or not all(s in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED") for s in states.values()):
-    stop("a purchase is not ready")
-
-versions, _ = asc.get_all(f"/v1/apps/{APP}/appStoreVersions", {"filter[platform]": "IOS"})
-version = next(v for v in versions if v["attributes"]["versionString"] == "1.0.0")
+version = next(v for v in all_(f"/v1/apps/{APP}/appStoreVersions", **{"filter[platform]": "IOS"})
+               if v["attributes"]["versionString"] == "1.0.0")
 print("version", version["attributes"].get("appVersionState"), version["attributes"].get("releaseType"))
+build = next((b for b in all_("/v1/builds", **{"filter[app]": APP, "filter[version]": BUILD})
+              if b["attributes"]["processingState"] == "VALID"), None)
+if not build:
+    sys.exit(f"build {BUILD} is not ready")
 r = asc.request("PATCH", f"/v1/appStoreVersions/{version['id']}/relationships/build", data=json.dumps({"data": ref("builds", build["id"])}))
 if r.status_code != 204:
-    stop("attach build: " + describe(r))
-open_ones, _ = asc.get_all("/v1/reviewSubmissions", {"filter[app]": APP, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"})
-sub = open_ones[0] if open_ones else asc.create("reviewSubmissions", {"platform": "IOS"}, {"app": ref("apps", APP)}, "review submission")
-if not sub:
-    stop("no submission")
-items, _ = asc.get_all(f"/v1/reviewSubmissions/{sub['id']}/items")
-if not items:
-    asc.create("reviewSubmissionItems", {}, {"reviewSubmission": ref("reviewSubmissions", sub["id"]),
-                                              "appStoreVersion": ref("appStoreVersions", version["id"])}, "add version")
-if problems:
-    stop("version not accepted: " + " | ".join(problems))
-for s in subs:
-    if s["attributes"]["state"] in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED"):
-        asc.create("subscriptionSubmissions", {}, {"subscription": ref("subscriptions", s["id"])}, s["attributes"]["productId"])
-for i in iaps:
-    if i["attributes"]["state"] in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED"):
-        asc.create("inAppPurchaseSubmissions", {}, {"inAppPurchaseV2": ref("inAppPurchases", i["id"])}, i["attributes"]["productId"])
-if problems:
-    # Leave no half-made draft behind: the version page can't be edited while it sits in one.
-    for item in asc.get_all(f"/v1/reviewSubmissions/{sub['id']}/items")[0]:
-        print("draft item removed", asc.request("DELETE", f"/v1/reviewSubmissionItems/{item['id']}").status_code)
-    print("version", asc.request("GET", f"/v1/appStoreVersions/{version['id']}").json()["data"]["attributes"].get("appVersionState"))
-    stop("purchases not attached: " + " | ".join(problems))
+    sys.exit("attach build: " + describe(r))
+group = all_(f"/v1/apps/{APP}/subscriptionGroups")[0]
+wanted = [("appStoreVersion", "appStoreVersions", version["id"], "version 1.0.0")]
+
+
+def latest(path):
+    return max(all_(path), key=lambda v: v["attributes"]["version"])["id"]
+
+
+wanted.append(("subscriptionGroupVersion", "subscriptionGroupVersions", latest(f"/v1/subscriptionGroups/{group['id']}/versions"), "group"))
+for s in all_(f"/v1/subscriptionGroups/{group['id']}/subscriptions"):
+    wanted.append(("subscriptionVersion", "subscriptionVersions", latest(f"/v1/subscriptions/{s['id']}/versions"), s["attributes"]["productId"]))
+for i in all_(f"/v1/apps/{APP}/inAppPurchasesV2"):
+    wanted.append(("inAppPurchaseVersion", "inAppPurchaseVersions", latest(f"/v2/inAppPurchases/{i['id']}/versions"), i["attributes"]["productId"]))
+assert len(wanted) == 5, wanted
+
+draft = all_("/v1/reviewSubmissions", **{"filter[app]": APP, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"})
+sub = draft[0] if draft else asc.create("reviewSubmissions", {"platform": "IOS"}, {"app": ref("apps", APP)}, "submission")
+ok = not all_(f"/v1/reviewSubmissions/{sub['id']}/items")
+for rel, kind, ident, name in wanted if ok else []:
+    r = asc.request("POST", "/v1/reviewSubmissionItems", data=json.dumps({"data": {"type": "reviewSubmissionItems", "relationships": {
+        "reviewSubmission": {"data": ref("reviewSubmissions", sub["id"])}, rel: {"data": ref(kind, ident)}}}}))
+    print("add", name, r.status_code, "" if r.status_code == 201 else describe(r)[:400])
+    ok = ok and r.status_code == 201
+items = all_(f"/v1/reviewSubmissions/{sub['id']}/items")
+if not ok or len(items) != 5:
+    for i in items:
+        print("draft item removed", asc.request("DELETE", f"/v1/reviewSubmissionItems/{i['id']}").status_code)
+    sys.exit("STOP not submitted")
 r = asc.request("PATCH", f"/v1/reviewSubmissions/{sub['id']}", data=json.dumps({"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}}))
 print("SUBMIT", r.status_code, r.json()["data"]["attributes"].get("state") if r.status_code == 200 else describe(r))
+v = asc.request("GET", f"/v1/appStoreVersions/{version['id']}").json()["data"]["attributes"]
+b = asc.request("GET", f"/v1/appStoreVersions/{version['id']}/build").json()["data"]["attributes"]
+print("NOW version", v.get("appVersionState"), v.get("releaseType"), "build", b["version"], "min iOS", b.get("minOsVersion"), "items", len(all_(f"/v1/reviewSubmissions/{sub['id']}/items")))
+for x in all_(f"/v1/subscriptionGroups/{group['id']}/subscriptions") + all_(f"/v1/apps/{APP}/inAppPurchasesV2"):
+    print("NOW", x["attributes"]["productId"], x["attributes"]["state"])
 sys.exit(0 if r.status_code == 200 else 1)
