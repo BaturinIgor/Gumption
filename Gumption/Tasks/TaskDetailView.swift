@@ -8,7 +8,7 @@ struct TaskDetailView: View {
 
     @State private var newStep = ""
     @State private var focusing = false
-    @State private var showBreakdown = false
+    @State private var showBreakdown = Screenshots.scene == "breakdown"
 
     private let energyLabels = [String(localized: "Low"), String(localized: "Some"), String(localized: "Lots")]
 
@@ -16,8 +16,11 @@ struct TaskDetailView: View {
         List {
             Section {
                 TextField("Task name", text: $task.title, axis: .vertical)
-                    .font(.system(.title, design: .rounded, weight: .heavy))
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Palette.ink)
                     .onChange(of: task.title) { save() }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
 
             Section {
@@ -51,6 +54,7 @@ struct TaskDetailView: View {
                         TaskActions.setStepDone(step, done: done, in: context)
                     }
                     .listRowSeparator(.hidden)
+                    .listRowBackground(step.id == task.nextStep?.id ? Palette.accentSoft : Palette.surface)
                 }
                 .onMove(perform: moveSteps)
 
@@ -80,9 +84,13 @@ struct TaskDetailView: View {
                     dismiss()
                 }
                 .foregroundStyle(Palette.muted)
+                .font(.footnote)
                 .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
             }
         }
+        .listSectionSpacing(.compact)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Palette.background)
         .safeAreaInset(edge: .bottom) {

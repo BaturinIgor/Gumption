@@ -24,7 +24,7 @@ enum LiveActivity {
                 startedAt: startedAt,
                 endsAt: startedAt.addingTimeInterval(TimeInterval(breakMinutes * 60)),
                 isBreak: true))
-        case .complete:
+        case .stepDone, .complete:
             end()
         }
     }

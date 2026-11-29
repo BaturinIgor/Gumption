@@ -4,6 +4,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(HomeQueries.open) private var tasks: [TaskItem]
     @Query(HomeQueries.parked) private var parked: [TaskItem]
 
@@ -48,7 +50,11 @@ struct HomeView: View {
                         .font(.system(.largeTitle, design: .rounded, weight: .heavy))
                         .fixedSize(horizontal: false, vertical: true)
 
+                    if tasks.isEmpty { BuddyPair().scaleEffect(0.85, anchor: .bottomLeading).frame(height: 124, alignment: .bottomLeading) }
+
                     captureField
+
+                    if typeSize.isAccessibilitySize && !tasks.isEmpty { bottomBar.padding(.horizontal, -20) }
 
                     if tasks.isEmpty {
                         starterIdeas
@@ -74,7 +80,7 @@ struct HomeView: View {
                 .padding(.bottom, 100)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            .safeAreaInset(edge: .bottom) { if !tasks.isEmpty && !typeSize.isAccessibilitySize { bottomBar } }
             .background(Palette.background.ignoresSafeArea())
             .foregroundStyle(Palette.ink)
             .toolbar {
@@ -112,7 +118,7 @@ struct HomeView: View {
                     showPick = false
                     focusTask = task
                 }
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
             }
             .sheet(item: $paywall) { PaywallView(trigger: $0) }
@@ -128,8 +134,8 @@ struct HomeView: View {
                 }
                 .presentationDetents([.large])
             }
-            .animation(.snappy, value: lastRemoved?.task.id)
-            .animation(.snappy, value: tasks.count)
+            .animation(reduceMotion ? nil : .snappy, value: lastRemoved?.task.id)
+            .animation(reduceMotion ? nil : .snappy, value: tasks.count)
             .onAppear(perform: checkWelcomeBack)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { checkWelcomeBack() }
@@ -180,6 +186,7 @@ struct HomeView: View {
             .frame(minHeight: 56)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
+            if !draft.trimmingCharacters(in: .whitespaces).isEmpty {
             Button { add(source: "text") } label: {
                 Image(systemName: "plus")
                     .font(.title3.weight(.bold))
@@ -188,8 +195,7 @@ struct HomeView: View {
                     .foregroundStyle(Palette.onAccent)
             }
             .accessibilityLabel("Add")
-            .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-            .opacity(draft.trimmingCharacters(in: .whitespaces).isEmpty ? 0.5 : 1)
+            }
         }
         .overlay(alignment: .bottomLeading) {
             if voice.state == .denied {
@@ -216,9 +222,9 @@ struct HomeView: View {
                     }
                 } label: {
                     HStack(spacing: 14) {
-                        Text(idea.emoji).font(.title2)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        Image(systemName: idea.symbol).font(.title3.weight(.semibold)).foregroundStyle(Palette.accentInk)
+                            .frame(width: 48, height: 48)
+                            .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(idea.title).font(.body.weight(.semibold))
                             Text(idea.detail).font(.footnote).foregroundStyle(Palette.muted)
@@ -229,7 +235,7 @@ struct HomeView: View {
                     .padding(12)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
             }
         }
     }
@@ -238,7 +244,15 @@ struct HomeView: View {
 
     private var taskList: some View {
         VStack(spacing: 10) {
-            ForEach(tasks) { task in
+            if let hero {
+                HeroCard(task: hero, onStart: { start(hero) })
+                    .contextMenu {
+                        Button("Move to Later", systemImage: "tray") { remove(hero, park: true) }
+                        Button("Remove", systemImage: "archivebox") { remove(hero, park: false) }
+                    }
+                    .padding(.bottom, 6)
+            }
+            ForEach(tasks.filter { $0.id != hero?.id }) { task in
                 TaskRow(task: task, onStart: { start(task) })
                     .contextMenu {
                         Button("Start", systemImage: "play.fill") { start(task) }
@@ -256,6 +270,12 @@ struct HomeView: View {
         }
     }
 
+    /// One screen, one task: the one already begun, else the easiest to start.
+    private var hero: TaskItem? {
+        tasks.first { $0.nextStep != nil && $0.orderedSteps.contains { $0.doneAt != nil } }
+            ?? tasks.min { ($0.energy, $0.nextStep?.minutes ?? 99) < ($1.energy, $1.nextStep?.minutes ?? 99) }
+    }
+
     private var bottomBar: some View {
         Button {
             showPick = true
@@ -263,7 +283,7 @@ struct HomeView: View {
         } label: {
             Label("Pick for me", systemImage: "sparkles")
         }
-        .buttonStyle(PrimaryButtonStyle())
+        .buttonStyle(PrimaryButtonStyle(tint: Palette.accentSoft, foreground: Palette.accentInk))
         .disabled(tasks.isEmpty)
         .opacity(tasks.isEmpty ? 0 : 1)
         .padding(.horizontal, 20)
@@ -340,6 +360,10 @@ struct HomeView: View {
             }
         case .week:
             path = [.week]
+        case .settings:
+            path = [.settings]
+        case .paywall:
+            paywall = .settings
         }
     }
 }
@@ -368,6 +392,51 @@ enum HomeQueries {
 
 extension PaywallTrigger: Identifiable {
     var id: String { rawValue }
+}
+
+/// The one task the screen is about: what, the first tiny step, how long, and one big button.
+struct HeroCard: View {
+    let task: TaskItem
+    let onStart: () -> Void
+    @ScaledMetric(relativeTo: .title) private var buddy: CGFloat = 64
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            NavigationLink(value: HomeDestination.detail(task)) {
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Let's do").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accentInk)
+                        Text(task.title)
+                            .font(.system(.title2, design: .rounded, weight: .heavy))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let next = task.nextStep {
+                            Text("First: \(next.text)").font(.callout).foregroundStyle(Palette.muted)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            Text("We'll start with the tiniest first step.").font(.callout).foregroundStyle(Palette.muted)
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    BuddyFace().frame(width: min(buddy, 84), height: min(buddy, 84) * 1.15)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button(action: onStart) {
+                if let minutes = task.nextStep?.minutes {
+                    Label { Text("Start") + Text(verbatim: " · ") + Text("\(minutes) min") } icon: { Image(systemName: "play.fill") }
+                } else {
+                    Label("Start", systemImage: "play.fill")
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+        .padding(20)
+        .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
 }
 
 struct TaskRow: View {
@@ -453,18 +522,18 @@ struct TrialBanner: View {
 /// Ideas for the very first launch, so starting needs no typing.
 struct StarterIdea: Identifiable {
     let id: String
-    let emoji: String
+    let symbol: String
     let title: String
     let detail: String
     let energy: Int
 
     static var all: [StarterIdea] {
         [
-            StarterIdea(id: "reply", emoji: "✉️", title: String(localized: "Reply to that one message"),
+            StarterIdea(id: "reply", symbol: "envelope.fill", title: String(localized: "Reply to that one message"),
                         detail: String(localized: "2 minutes, tops"), energy: 0),
-            StarterIdea(id: "tidy", emoji: "🧺", title: String(localized: "Tidy one small surface"),
+            StarterIdea(id: "tidy", symbol: "sparkles", title: String(localized: "Tidy one small surface"),
                         detail: String(localized: "A desk, a shelf, a chair"), energy: 0),
-            StarterIdea(id: "call", emoji: "📞", title: String(localized: "Make that phone call"),
+            StarterIdea(id: "call", symbol: "phone.fill", title: String(localized: "Make that phone call"),
                         detail: String(localized: "We'll plan what to say first"), energy: 1),
         ]
     }

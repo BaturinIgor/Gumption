@@ -15,10 +15,13 @@ struct PickSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
+            ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
             Text("How's your energy right now?")
                 .font(.system(.title2, design: .rounded, weight: .heavy))
+                .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 8) {
+            AdaptiveButtons {
                 ForEach(Energy.allCases) { level in
                     Button {
                         energyRaw = level.rawValue
@@ -26,9 +29,11 @@ struct PickSheet: View {
                         rerolls = 0
                         pick()
                     } label: {
-                        Label(level.label, systemImage: level.symbol)
-                            .font(.callout.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                        VStack(spacing: 6) {
+                            Image(systemName: level.symbol).font(.title2)
+                            Text(level.label).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                            .frame(maxWidth: .infinity, minHeight: 78)
                             .background(level == energy ? Palette.accent : Palette.surfaceMuted,
                                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .foregroundStyle(level == energy ? Palette.onAccent : Palette.ink)
@@ -44,6 +49,10 @@ struct PickSheet: View {
                     Text(picked.title)
                         .font(.system(.title3, design: .rounded, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
+                    if let minutes = picked.nextStep?.minutes ?? picked.estimateMinutes {
+                        Text("~\(minutes) min").font(.footnote.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Palette.accentSoft, in: Capsule()).foregroundStyle(Palette.accentInk)
+                    }
                     if let next = picked.nextStep {
                         Text("First: \(next.text)").foregroundStyle(Palette.muted)
                     } else {
@@ -57,16 +66,18 @@ struct PickSheet: View {
                 .transition(.push(from: .trailing))
             }
 
-            Spacer(minLength: 0)
+            }
+            }
+            .scrollBounceBehavior(.basedOnSize)
 
-            HStack(spacing: 10) {
+            AdaptiveButtons {
                 if rerolls < TaskPicker.maxRerolls && tasks.count > 1 {
                     Button {
                         rerolls += 1
                         Analytics.shared.log("pick_reroll", ["count": rerolls])
                         pick()
                     } label: {
-                        Text("Another one")
+                        Text("Another one") + Text(verbatim: " (\(TaskPicker.maxRerolls - rerolls))")
                     }
                     .buttonStyle(PrimaryButtonStyle(tint: Palette.accentSoft, foreground: Palette.accentInk))
                 }

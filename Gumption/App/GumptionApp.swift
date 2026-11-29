@@ -7,6 +7,18 @@ struct GumptionApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        #if DEBUG
+        if CloudKitSchema.isRequested {
+            do {
+                try CloudKitSchema.initialize()
+                print("CK_SCHEMA_OK")
+                exit(0)
+            } catch {
+                print("CK_SCHEMA_FAILED", error)
+                exit(1)
+            }
+        }
+        #endif
         // Analytics first: build_type is set right after configure, before the first event.
         Analytics.shared.start()
         // Start listening for transactions at launch, so no renewal or refund is missed.

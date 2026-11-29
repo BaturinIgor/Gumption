@@ -23,23 +23,32 @@ struct PaywallView: View {
     @State private var working = false
     @State private var message: String?
     @State private var showManage = false
+    @State private var assistant = Assistant.shared
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     header
-                    benefits
                     if store.isPlus {
                         activePlan
+                    } else if !assistant.status.canSellPlus {
+                        unavailable
                     } else {
+                        if assistant.status == .notEnabled { unavailable }
                         plans
-                        purchaseButton
                         honesty
                     }
+                    benefits
                     footerLinks
                 }
                 .padding(20)
+            }
+            .safeAreaInset(edge: .bottom) {
+                if !store.isPlus && assistant.status.canSellPlus {
+                    purchaseButton.padding(.horizontal, 20).padding(.vertical, 10)
+                        .background(Palette.background.ignoresSafeArea())
+                }
             }
             .background(Palette.background.ignoresSafeArea())
             .foregroundStyle(Palette.ink)
@@ -59,11 +68,7 @@ struct PaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-                .frame(width: 64, height: 64)
-                .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            BuddyPair().scaleEffect(0.72, anchor: .bottomLeading).frame(height: 104, alignment: .bottomLeading)
             Text(headline)
                 .font(.system(.largeTitle, design: .rounded, weight: .heavy))
                 .fixedSize(horizontal: false, vertical: true)
@@ -79,6 +84,22 @@ struct PaywallView: View {
         case .buddyLimit: "Your buddy can stay all day with Plus"
         default: "Gumption Plus"
         }
+    }
+
+    /// Said before any price: what AI needs on this iPhone, in plain words.
+    private var unavailable: some View {
+        Label {
+            switch assistant.status {
+            case .languageUnsupported: Text("Apple Intelligence doesn't support this language yet.")
+            case .deviceNotEligible: Text("Works on every iPhone. Newer iPhones also get Apple Intelligence.")
+            default: Text("Turn on Apple Intelligence in iPhone Settings for steps made for each task.")
+            }
+        } icon: { Image(systemName: "info.circle") }
+        .font(.callout)
+        .foregroundStyle(Palette.praiseInk)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.praiseSoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var benefits: some View {

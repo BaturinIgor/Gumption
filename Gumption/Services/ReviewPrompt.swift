@@ -48,6 +48,7 @@ enum ReviewPrompt {
         let completed = defaults.integer(forKey: Key.completed) + 1
         defaults.set(completed, forKey: Key.completed)
         if completed >= plusIntroAfterTasks, !defaults.bool(forKey: plusIntroShownKey), !PlusStore.shared.isPlus,
+           Assistant.shared.status.canSellPlus,
            !Screenshots.isActive {
             defaults.set(true, forKey: plusIntroShownKey)
             defaults.set(true, forKey: plusIntroPendingKey)

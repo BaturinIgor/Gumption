@@ -22,7 +22,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Section { plusRow }
+            if store.isPlus || assistant.status.canSellPlus { Section { plusRow } }
 
             Section {
                 Picker("Default session", selection: $sessionMinutes) {
@@ -66,6 +66,7 @@ struct SettingsView: View {
                         Text(aiDetail).font(.footnote).foregroundStyle(Palette.muted)
                     }
                 }
+                if assistant.status == .notEnabled { OpenSettingsButton() }
             } header: {
                 SectionLabel(text: "AI help")
             } footer: {
@@ -98,7 +99,7 @@ struct SettingsView: View {
                     Analytics.shared.log("rate_tapped")
                     if let url = Support.writeReviewURL { openURL(url) } else { requestReview() }
                 } label: { Label("Rate Gumption", systemImage: "star") }
-                ShareLink(item: URL(string: "https://gumption.app")!,
+                ShareLink(item: URL(string: "https://baturinigor.github.io/Gumption/")!,
                           message: Text("Gumption helps me actually start things. Thought you might like it.")) {
                     Label("Tell a friend", systemImage: "square.and.arrow.up")
                 }
@@ -260,6 +261,18 @@ struct FeedbackView: View {
                 UIPasteboard.general.string = Support.email
                 noMail = true
             }
+        }
+    }
+}
+
+/// Opens Settings with Apple's public link. Apps can't switch Apple Intelligence on, and links straight
+/// to its page are private API that App Review rejects. Offered only where it would help, never as a popup.
+struct OpenSettingsButton: View {
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        Button("Open Settings") {
+            Analytics.shared.log("ai_settings_opened")
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         }
     }
 }

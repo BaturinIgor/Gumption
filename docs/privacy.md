@@ -8,7 +8,8 @@ Gumption is built for people who need their tasks to stay private: tasks are oft
 
 - **Your tasks, steps and focus sessions** are stored on your iPhone and synced to **your own private iCloud database**. We have no server that receives them and cannot read them.
 - **AI features** (breaking a task into steps, the buddy's lines) run **on your iPhone** with Apple Intelligence. Your task text is not sent to us or to any AI company.
-- **Voice capture** turns speech into text on your iPhone when your language supports it. Audio is not stored.
+- **Voice capture** uses Apple's speech recognition. Where on-device recognition is available for your language, speech is processed on your iPhone. Otherwise your audio is sent to Apple to be turned into text, under Apple's privacy policy. Gumption does not store the audio or receive it on any server of ours.
+- **Feedback** you send by email reaches us with the text you write, your email address, iPhone model, iOS and app version, app language, whether Apple Intelligence is available and whether you have Plus. You can edit it before sending.
 - **Export** creates a file only when you ask for it, and only you decide where it goes.
 
 ## Anonymous usage statistics
@@ -38,4 +39,4 @@ Because your content lives in your iCloud, you control it: delete tasks in the a
 
 ## Contact
 
-support@gumption.app
+dawnwell.app+gumption@gmail.com

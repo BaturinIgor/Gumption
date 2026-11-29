@@ -3,12 +3,10 @@ import UIKit
 /// Feedback by email with technical details attached (no task text, no personal data).
 enum Support {
     /// Support address shown in the app, the App Store page and the privacy policy.
-    /// TODO(owner): replace with the real support address before release.
-    static let email = "support@gumption.app"
-    static let privacyURL = URL(string: "https://gumption.app/privacy")!
+    static let email = "dawnwell.app+gumption@gmail.com"
+    static let privacyURL = URL(string: "https://baturinigor.github.io/Gumption/privacy")!
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// TODO(owner): set after the app gets its App Store id.
-    static let appStoreID = ""
+    static let appStoreID = "6838479482"
 
     enum Kind: String, CaseIterable, Identifiable {
         case idea, problem, love

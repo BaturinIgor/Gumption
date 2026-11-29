@@ -7,6 +7,7 @@ struct FocusView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppSettings.sessionMinutesKey) private var sessionMinutes = AppSettings.defaultSessionMinutes
     @AppStorage(AppSettings.breakMinutesKey) private var breakMinutes = AppSettings.defaultBreakMinutes
 
@@ -19,6 +20,8 @@ struct FocusView: View {
     enum Phase: Equatable {
         case focusing
         case onBreak(startedAt: Date)
+        /// Between steps: the reward for starting, and a free choice to go on or stop.
+        case stepDone
         case complete
     }
 
@@ -47,18 +50,23 @@ struct FocusView: View {
                           stepText: currentText,
                           onResume: { startSession(); Analytics.shared.log("break_ended", ["early": true]) },
                           onStop: close)
+            case .stepDone:
+                StepDoneView(line: buddyLine ?? BuddyLines.pick(.stepDone, seed: buddySeed), doneCount: doneCount,
+                             total: task.orderedSteps.count, next: currentText,
+                             onNext: startSession, onStop: close)
             case .complete:
                 TaskCompleteView(task: task, summary: summary(), onDone: finish)
             }
         }
         .onAppear(perform: resumeOrStart)
+        .onAppear { if Screenshots.scene == "stepdone" { phase = .stepDone } }
         .onAppear { if openStuck || Screenshots.scene == "stuck" { showStuck = true } }
         .onReceive(NotificationCenter.default.publisher(for: .focusChangedExternally)) { note in
             guard note.object as? UUID == task.id else { return }
             // "Done" was tapped on the lock screen: pick up the new state from the store.
             completedSteps += 1
             session = nil
-            if case .onBreak = phase { phase = .focusing }
+            if phase != .complete { phase = .focusing }
             if task.completedAt != nil {
                 phase = .complete
             } else {
@@ -89,9 +97,12 @@ struct FocusView: View {
         switch phase {
         case .focusing: "focus"
         case .onBreak: "break"
+        case .stepDone: "step_done"
         case .complete: "task_complete"
         }
     }
+
+    private var doneCount: Int { task.orderedSteps.filter { $0.doneAt != nil }.count }
 
     private var currentText: String {
         task.nextStep?.text ?? task.title
@@ -131,6 +142,8 @@ struct FocusView: View {
             }
             .foregroundStyle(Palette.focusText)
 
+            ScrollView {
+            VStack(spacing: 22) {
             Text(stepLabel)
                 .font(.subheadline)
                 .foregroundStyle(Palette.focusMuted)
@@ -161,9 +174,13 @@ struct FocusView: View {
 
             BuddyBubble(text: buddyLine ?? BuddyLines.pick(.greeting, seed: buddySeed), personal: buddyAI)
 
-            Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(.center)
 
-            HStack(spacing: 12) {
+            AdaptiveButtons {
                 Button("I'm stuck") {
                     showStuck = true
                     Analytics.shared.log("stuck_opened")
@@ -178,8 +195,8 @@ struct FocusView: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.focusBackground.ignoresSafeArea())
-        .animation(.snappy, value: currentText)
-        .animation(.snappy, value: buddyLine)
+        .animation(reduceMotion ? nil : .snappy, value: currentText)
+        .animation(reduceMotion ? nil : .snappy, value: buddyLine)
         .sensoryFeedback(.success, trigger: completedSteps)
     }
 
@@ -293,10 +310,9 @@ struct FocusView: View {
         completedSteps += 1
         Analytics.shared.log("step_done", ["index": completedSteps, "buddy_ai": buddyAI])
         if task.nextStep != nil {
-            startSession()
-            // The praise for the finished step replaces the next session's greeting.
-            if let id = session?.id.uuidString { spokenMoments.insert("\(id)-\(BuddyMoment.greeting.rawValue)") }
-            Task { await say(.stepDone) }
+            buddyLine = BuddyLines.pick(.stepDone, seed: buddySeed + completedSteps)
+            phase = .stepDone
+            LiveActivity.end()
         } else {
             TaskActions.complete(task, in: context)
             let summary = summary()
@@ -403,6 +419,52 @@ struct FocusView: View {
     }
 }
 
+/// "You started": shown after every step. Going on and stopping are equally fine.
+struct StepDoneView: View {
+    let line: String
+    let doneCount: Int
+    let total: Int
+    let next: String
+    let onNext: () -> Void
+    let onStop: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ScrollView {
+                VStack(spacing: 22) {
+                    BuddyPair().padding(.top, 32)
+                    Text(line)
+                        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        ForEach(0..<max(total, 1), id: \.self) { i in
+                            Capsule().fill(i < doneCount ? Palette.praise : Palette.surfaceMuted).frame(height: 10)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Step \(doneCount) of \(total)")
+                    Text("Next: \(next)")
+                        .font(.title3.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(18)
+                        .frame(maxWidth: .infinity)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Button(action: onNext) { Text("Start step \(doneCount + 1)") }.buttonStyle(PrimaryButtonStyle())
+            Button("Stop for today, that's fine", action: onStop)
+                .font(.callout.weight(.semibold)).frame(minHeight: 44).foregroundStyle(Palette.accent)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.background.ignoresSafeArea())
+        .foregroundStyle(Palette.ink)
+        .sensoryFeedback(.success, trigger: doneCount, condition: { _, _ in true })
+    }
+}
+
 /// The buddy's speech bubble: a small companion, never pushy.
 struct BuddyBubble: View {
     let text: String
@@ -410,12 +472,7 @@ struct BuddyBubble: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "face.smiling")
-                .font(.title3)
-                .foregroundStyle(Palette.onFocusRing)
-                .frame(width: 36, height: 36)
-                .background(Palette.focusRing, in: Circle())
-                .accessibilityHidden(true)
+            BuddyFace().frame(width: 46, height: 54)
             Text(text)
                 .font(.callout)
                 .foregroundStyle(Palette.focusText)
@@ -442,44 +499,61 @@ struct StuckSheet: View {
 
     @State private var smaller = ""
 
+    private var canStart: Bool { !smaller.trimmingCharacters(in: .whitespaces).isEmpty }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("That's normal. Let's make it easier.")
-                .font(.system(.title2, design: .rounded, weight: .heavy))
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button(action: onAISmaller) {
-                Label("Split this step for me", systemImage: "wand.and.stars")
-            }
-            .buttonStyle(PrimaryButtonStyle())
-
-            VStack(alignment: .leading, spacing: 8) {
-                SectionLabel(text: "Or write a smaller step")
-                Text("What's the tiniest part of \u{201C}\(stepText)\u{201D}?")
-                    .font(.callout).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    TextField("Just open the…", text: $smaller)
-                        .padding(.horizontal, 14).frame(height: 48)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .submitLabel(.go)
-                        .onSubmit { onSmallerStep(smaller) }
-                    Button("Start") { onSmallerStep(smaller) }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Palette.accent)
-                        .disabled(smaller.trimmingCharacters(in: .whitespaces).isEmpty)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .bottom, spacing: 14) {
+                    BuddyFace().frame(width: 56, height: 64)
+                    Text("That's normal. Let's make it easier.")
+                        .font(.system(.title2, design: .rounded, weight: .heavy))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.bottom, 6)
+                choice("wand.and.stars", Palette.accentSoft, Palette.accentInk, Text("Split this step for me"), action: onAISmaller)
+                choice("cup.and.saucer", Palette.praiseSoft, Palette.praiseInk, Text("Take a \(breakMinutes)-minute break"), action: onBreak)
+                choice("arrow.left.arrow.right", Palette.savedSoft, Palette.saved, Text("Switch to another task"), action: onSwitch)
+
+                SectionLabel(text: "Or write a smaller step").padding(.top, 8)
+                HStack(spacing: 8) {
+                    TextField("Just open the…", text: $smaller)
+                        .submitLabel(.go)
+                        .onSubmit { if canStart { onSmallerStep(smaller) } }
+                        .padding(.horizontal, 16).frame(minHeight: 52)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    if canStart {
+                        Button { onSmallerStep(smaller) } label: {
+                            Image(systemName: "arrow.right").font(.title3.weight(.bold))
+                                .frame(width: 52, height: 52)
+                                .background(Palette.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .foregroundStyle(Palette.onAccent)
+                        }
+                        .accessibilityLabel("Start")
+                    }
+                }
+                Text("Your progress on this step is saved.")
+                    .font(.footnote).foregroundStyle(Palette.muted).padding(.top, 4)
             }
-
-            Button("Take a \(breakMinutes)-minute break", action: onBreak)
-                .buttonStyle(PrimaryButtonStyle(tint: Palette.accentSoft, foreground: Palette.accentInk))
-            Button("Switch to another task", action: onSwitch)
-                .buttonStyle(PrimaryButtonStyle(tint: Palette.surface, foreground: Palette.ink))
-
-            Text("Your progress on this step is saved.")
-                .font(.footnote).foregroundStyle(Palette.muted)
+            .padding(24).padding(.top, 8)
         }
-        .padding(24)
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(Palette.ink)
+    }
+
+    private func choice(_ symbol: String, _ soft: Color, _ ink: Color, _ title: Text, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(ink)
+                    .frame(width: 48, height: 48)
+                    .background(soft, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                title.font(.body.weight(.semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PressScale())
     }
 }
 
@@ -537,11 +611,7 @@ struct TaskCompleteView: View {
     var body: some View {
         VStack(spacing: 20) {
             VStack(spacing: 12) {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(Palette.praise)
-                    .frame(width: 96, height: 96)
-                    .background(Palette.praiseSoft, in: Circle())
+                BuddyPair()
                 Text("\(task.title): done.")
                     .font(.system(.title, design: .rounded, weight: .heavy))
                     .multilineTextAlignment(.center)

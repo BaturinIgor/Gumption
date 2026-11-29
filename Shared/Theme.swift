@@ -135,6 +135,10 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.title3, design: .rounded, weight: .heavy))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.65)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 60)
             .foregroundStyle(foreground)
             .background(tint, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -165,18 +169,19 @@ struct RingTimer: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = timer.remaining(at: context.date)
             ZStack {
-                Circle().stroke(Palette.focusSurface, lineWidth: 16)
-                Circle()
-                    .trim(from: 0, to: timer.fractionRemaining(at: context.date))
-                    .stroke(ring, style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                Circle().fill(Palette.focusSurface)
+                // A filled wedge that shrinks: how much is left is visible without reading numbers.
+                Wedge(fraction: timer.fractionRemaining(at: context.date)).fill(ring)
+                Circle().fill(Palette.focusBackground).padding(34)
                 VStack(spacing: 4) {
                     Text(FocusTimer.format(remaining))
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
                         .monospacedDigit()
+                        .minimumScaleFactor(0.6).lineLimit(1)
                         .foregroundStyle(Palette.focusText)
                     if let caption {
                         Text(caption).font(.subheadline).foregroundStyle(Palette.focusMuted)
+                            .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 140)
                     }
                 }
             }
@@ -184,5 +189,40 @@ struct RingTimer: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(FocusTimer.format(remaining)) left")
         }
+    }
+}
+
+/// Pie wedge from 12 o'clock, clockwise.
+struct Wedge: Shape {
+    var fraction: Double
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        guard fraction > 0 else { return path }
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        path.move(to: center)
+        path.addArc(center: center, radius: min(rect.width, rect.height) / 2, startAngle: .degrees(-90),
+                    endAngle: .degrees(-90 + 360 * min(fraction, 1)), clockwise: false)
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Side by side when it fits, stacked with large text: labels are never cut.
+struct AdaptiveButtons<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder var content: Content
+    var body: some View {
+        if size.isAccessibilitySize { VStack(spacing: 10) { content } } else { HStack(spacing: 12) { content } }
+    }
+}
+
+/// Cards answer a touch: a small press, no motion with Reduce Motion.
+struct PressScale: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.15), value: configuration.isPressed)
     }
 }

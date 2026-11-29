@@ -16,6 +16,15 @@ enum AIStatus: Equatable, Sendable {
     /// The app's language isn't supported by the model yet.
     case languageUnsupported
 
+    /// Plus only lifts the AI limit, so it is offered only where AI works or can be switched on.
+    /// On an unsupported iPhone or language there would be nothing to sell.
+    var canSellPlus: Bool {
+        switch self {
+        case .available, .notEnabled, .notReady: true
+        case .deviceNotEligible, .languageUnsupported: false
+        }
+    }
+
     var analyticsValue: String {
         switch self {
         case .available: "available"
@@ -32,6 +41,9 @@ enum AppleIntelligence {
         #if canImport(FoundationModels)
         if #available(iOS 26, *) {
             let model = SystemLanguageModel.default
+            // Checked first: switching Apple Intelligence on would not help in an unsupported language.
+            if case .unavailable(.deviceNotEligible) = model.availability { return .deviceNotEligible }
+            guard model.supportsLocale(language.locale) else { return .languageUnsupported }
             switch model.availability {
             case .available:
                 return model.supportsLocale(language.locale) ? .available : .languageUnsupported

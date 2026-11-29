@@ -10,7 +10,7 @@ What is done in code is ticked. The unticked items need the owner's accounts or 
   - App ID `app.gumption.Gumption.Widgets`: App Groups.
   - App Group `group.app.gumption.Gumption`.
   - iCloud container `iCloud.app.gumption.Gumption`.
-- [ ] After the first TestFlight build has run once: CloudKit Console → Deploy Schema Changes to Production. Without this, sync doesn't work in the App Store build.
+- [ ] BEFORE the first TestFlight build: run a signed Debug build on an iPhone signed in to iCloud, create a task with steps and finish a session (this creates the schema in Development), then CloudKit Console → Deploy Schema Changes to Production. TestFlight and the App Store both use Production.
 
 ## 2. App Store Connect (owner)
 

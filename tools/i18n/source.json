@@ -1498,8 +1498,8 @@
  },
  "extra": {
   "InfoPlist": {
-   "NSMicrophoneUsageDescription": "Gumption listens only while you hold the mic button, to type your task for you.",
-   "NSSpeechRecognitionUsageDescription": "Your words are turned into text on your iPhone to add a task."
+   "NSMicrophoneUsageDescription": "Gumption uses the microphone to type your task for you when you tap the mic button.",
+   "NSSpeechRecognitionUsageDescription": "Your speech is turned into text to add a task."
   },
   "AppShortcuts": {
    "Add a task in ${applicationName}": "Add a task in ${applicationName}",

@@ -14,6 +14,8 @@ final class AppRouter {
         case pick
         case detail(UUID)
         case week
+        case settings
+        case paywall
     }
 
     var pending: Route?

@@ -38,12 +38,14 @@ struct BreakdownSheet: View {
                                         .foregroundStyle(index == 0 ? Palette.onAccent : Palette.accentInk)
                                         .frame(width: 28, height: 28)
                                         .background(index == 0 ? Palette.accent : Palette.accentSoft, in: Circle())
-                                    Text(step.text).fixedSize(horizontal: false, vertical: true)
+                                    Text(step.text).font(index == 0 ? .system(.title3, design: .rounded, weight: .bold) : .callout)
+                                        .foregroundStyle(index == 0 ? Palette.ink : Palette.muted).fixedSize(horizontal: false, vertical: true)
                                     Spacer()
                                     Text("\(step.minutes) min").font(.footnote).foregroundStyle(Palette.muted)
                                 }
-                                .padding(12)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .padding(index == 0 ? 18 : 10)
+                                .overlay { if index == 0 { RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.accent, lineWidth: 2) } }
+                                .background(index == 0 ? Palette.surface : .clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
                         }
                     }
@@ -52,7 +54,7 @@ struct BreakdownSheet: View {
 
                 Spacer(minLength: 0)
 
-                HStack(spacing: 10) {
+                AdaptiveButtons {
                     Button("Try again") { Task { await load() } }
                         .buttonStyle(PrimaryButtonStyle(tint: Palette.accentSoft, foreground: Palette.accentInk))
                         .disabled(loading)
@@ -88,6 +90,7 @@ struct BreakdownSheet: View {
         case .template:
             VStack(alignment: .leading, spacing: 6) {
                 Text(templateReason).font(.footnote).foregroundStyle(Palette.muted)
+                if assistant.status == .notEnabled { OpenSettingsButton().font(.footnote.weight(.semibold)) }
                 if assistant.aiAvailable && assistant.breakdownsLeftToday == 0 {
                     Button("Get unlimited with Plus") { paywall = .breakdownLimit }
                         .font(.footnote.weight(.semibold))

@@ -7,7 +7,7 @@ import SwiftData
 enum ScreenshotData {
     static func container() throws -> ModelContainer {
         let container = try Persistence.makeContainer(inMemory: true)
-        fill(container.mainContext)
+        if Screenshots.scene != "first" { fill(container.mainContext) }
         return container
     }
 
@@ -75,10 +75,12 @@ enum ScreenshotData {
         // Let the navigation stack settle first; pushing during launch leaves an empty page.
         try? await Task.sleep(for: .milliseconds(1500))
         switch Screenshots.scene {
-        case "focus", "stuck": AppRouter.shared.pending = .focus(kitchenID, stuck: false)
-        case "detail": AppRouter.shared.pending = .detail(kitchenID)
+        case "focus", "stuck", "stepdone": AppRouter.shared.pending = .focus(kitchenID, stuck: false)
+        case "detail", "breakdown": AppRouter.shared.pending = .detail(kitchenID)
         case "pick": AppRouter.shared.pending = .pick
         case "week": AppRouter.shared.pending = .week
+        case "settings": AppRouter.shared.pending = .settings
+        case "paywall": AppRouter.shared.pending = .paywall
         default: break
         }
     }

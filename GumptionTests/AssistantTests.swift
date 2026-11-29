@@ -86,6 +86,15 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(quota.used(.buddy), 1)
     }
 
+    /// Plus is never offered where AI can't work: there would be nothing to sell.
+    func testPlusIsNotSoldWhereAICannotRun() {
+        XCTAssertFalse(AIStatus.languageUnsupported.canSellPlus)
+        XCTAssertFalse(AIStatus.deviceNotEligible.canSellPlus)
+        XCTAssertTrue(AIStatus.available.canSellPlus)
+        XCTAssertTrue(AIStatus.notEnabled.canSellPlus)
+        XCTAssertTrue(AIStatus.notReady.canSellPlus)
+    }
+
     func testBuddyAlwaysHasALine() {
         for moment in BuddyMoment.allCases {
             XCTAssertFalse(BuddyLines.pick(moment, seed: -7).isEmpty)
