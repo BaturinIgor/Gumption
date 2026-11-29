@@ -1,6 +1,6 @@
 # Requirements: version 1.0
 
-Gumption 1.0 covers one flow end to end: capture a task, tap Start, do the first tiny step with a buddy and a visible timer, get praised. iPhone, iOS 17+, English, US and UK.
+Gumption 1.0 covers one flow end to end: capture a task, tap Start, do the first tiny step with a buddy and a visible timer, get praised. iPhone, iOS 18+, English, US and UK.
 
 Why: people with ADHD drop task apps because setup burns the energy they don't have, the app shames them for missed days, and subscriptions are expensive and hard to cancel. No competitor combines instant start, a buddy (body doubling) and a visual timer.
 

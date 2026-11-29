@@ -19,7 +19,7 @@ Feature-complete for 1.0, waiting for accounts and a beta. See [release checklis
 
 ## Stack
 
-- Swift, SwiftUI, iOS 17+
+- Swift, SwiftUI, iOS 18+
 - SwiftData for local storage, synced to the user's private iCloud database (CloudKit)
 - No account, no own sync server
 - AI on device with Apple Intelligence (Foundation Models), templates as the offline fallback; no backend in 1.0

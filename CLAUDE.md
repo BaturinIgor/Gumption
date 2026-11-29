@@ -4,7 +4,7 @@ iOS app that helps people with ADHD start tasks: quick capture, AI breakdown int
 
 ## Stack and constraints
 
-- Swift and SwiftUI only, iOS 17+. Apple platforms only (iPhone, later iPad, Watch, Mac). No Android, no web, no cross-platform frameworks.
+- Swift and SwiftUI only, iOS 18+. Apple platforms only (iPhone, later iPad, Watch, Mac). No Android, no web, no cross-platform frameworks.
 - Storage: SwiftData synced to the user's private CloudKit database. No accounts and no own sync server.
 - Avoid third-party dependencies unless there is no reasonable Apple framework for the job.
 

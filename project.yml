@@ -3,7 +3,7 @@ options:
   bundleIdPrefix: app.gumption
   developmentLanguage: en
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   createIntermediateGroups: true
 packages:
   # Google Analytics for Firebase (anonymous, no IDFA), same setup as the other apps.
