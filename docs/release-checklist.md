@@ -15,13 +15,13 @@ What is done in code is ticked. The unticked items need the owner's accounts or 
 ## 2. App Store Connect (owner)
 
 - [ ] Paid Apps agreement, banking and tax forms (subscriptions don't load without them).
-- [ ] New app: name from `docs/appstore/en.json`, bundle ID `app.gumption.Gumption`, SKU `gumption`, primary category Productivity, secondary Health & Fitness.
+- [ ] New app: name "Gumption: ADHD Task Buddy", bundle ID `app.gumption.Gumption`, SKU `gumption`, primary category Productivity, secondary Health & Fitness.
 - [ ] In-app purchases (IDs must match `PlusStore.swift` and `Gumption.storekit`):
   - Subscription group **Gumption Plus**:
     - `app.gumption.plus.yearly`: $39.99/year, introductory offer **1 week free** (new subscribers).
     - `app.gumption.plus.monthly`: $5.99/month, introductory offer **1 week free**.
   - Non-consumable `app.gumption.plus.lifetime`: $89.99.
-  - Family Sharing on for all three. Add display names in the 20 languages (or at least en).
+  - Family Sharing off (turning it on cannot be undone). Add display names in the 20 languages (or at least en).
 - [ ] App Privacy (nutrition label):
   - Data collected: **Usage Data → Product Interaction**, used for **Analytics**, **not linked** to identity, **not used for tracking**.
   - Nothing else (task content stays in the user's iCloud and on device).
