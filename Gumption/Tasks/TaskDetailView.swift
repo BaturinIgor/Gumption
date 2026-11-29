@@ -72,7 +72,9 @@ struct TaskDetailView: View {
                     Spacer()
                     if !task.orderedSteps.isEmpty {
                         Button { showBreakdown = true } label: {
-                            Label("Add AI steps", systemImage: "wand.and.stars").font(.footnote.weight(.semibold))
+                            // Where AI can't run, the steps are ready-made: never label them as AI.
+                            Label(Assistant.shared.status.canSellPlus ? "Add AI steps" : "Break it down", systemImage: "wand.and.stars")
+                                .font(.footnote.weight(.semibold))
                         }
                     }
                 }
