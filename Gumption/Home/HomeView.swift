@@ -137,6 +137,10 @@ struct HomeView: View {
             .animation(reduceMotion ? nil : .snappy, value: lastRemoved?.task.id)
             .animation(reduceMotion ? nil : .snappy, value: tasks.count)
             .onAppear(perform: checkWelcomeBack)
+            .onAppear {
+                let hasSessions = ((try? context.fetchCount(FetchDescriptor<FocusSession>())) ?? 0) > 0
+                Analytics.shared.onboardingHomeAppeared(isEmpty: tasks.isEmpty && parked.isEmpty && !hasSessions)
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { checkWelcomeBack() }
                 if phase == .background { UserDefaults.standard.set(Date(), forKey: WelcomeBack.lastActiveKey) }
@@ -218,6 +222,7 @@ struct HomeView: View {
                         task.energy = idea.energy
                         Persistence.save(context)
                         Analytics.shared.log("task_added", ["source": "starter", "idea": idea.id])
+                        Analytics.shared.onboardingStep(.firstTask)
                         focusTask = task
                     }
                 } label: {
@@ -297,6 +302,7 @@ struct HomeView: View {
         guard let task = TaskActions.addTask(draft, in: context) else { return }
         draft = ""
         Analytics.shared.log("task_added", ["source": source, "open_tasks": tasks.count + 1])
+        Analytics.shared.onboardingStep(.firstTask)
         _ = task
     }
 

@@ -272,6 +272,7 @@ struct FocusView: View {
         phase = .focusing
         Analytics.shared.log("focus_started", ["has_steps": !task.orderedSteps.isEmpty, "minutes": planned,
                                                "buddy_ai": buddyAI])
+        Analytics.shared.onboardingStep(.firstFocus)
         LiveActivity.sync(task: task, session: new, phase: phase, breakMinutes: breakMinutes)
     }
 
@@ -309,6 +310,7 @@ struct FocusView: View {
         }
         completedSteps += 1
         Analytics.shared.log("step_done", ["index": completedSteps, "buddy_ai": buddyAI])
+        Analytics.shared.onboardingCompleted()
         if task.nextStep != nil {
             buddyLine = BuddyLines.pick(.stepDone, seed: buddySeed + completedSteps)
             phase = .stepDone
@@ -400,6 +402,8 @@ struct FocusView: View {
     /// Minimize keeps the session running (it lives on in the Live Activity).
     private func close() {
         if phase == .focusing, session != nil { Analytics.shared.log("focus_minimized") } else { LiveActivity.end() }
+        // Left the first session without a step done (a minimized session can still be finished).
+        if completedSteps == 0, !(phase == .focusing && session != nil) { Analytics.shared.onboardingSkipped() }
         // Something was started today: no nudge later today.
         if completedSteps > 0 { Task { await Reminders.reschedule(focusedToday: true, hasOpenTasks: true) } }
         afterFirstSession()

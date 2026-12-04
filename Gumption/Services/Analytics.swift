@@ -29,6 +29,8 @@ final class Analytics {
         static let installSent = "analytics.installSent"
         static let firstSeen = "analytics.firstSeen"
         static let activeDay = "analytics.activeDay"
+        static let onboarding = "analytics.onboarding"
+        static let onboardingStep = "analytics.onboardingStep"
     }
 
     private init() {}
@@ -176,6 +178,58 @@ final class Analytics {
             AnalyticsParameterScreenName: screen, AnalyticsParameterScreenClass: screen,
         ])
         #endif
+    }
+
+    // MARK: Onboarding
+
+    /// There is no separate onboarding: the first session is the onboarding (requirements 1 and 13).
+    /// Steps in order; each is logged once, only on a fresh install.
+    enum OnboardingStep: Int {
+        case welcome = 1, firstTask, firstFocus
+
+        var name: String {
+            switch self {
+            case .welcome: "welcome"
+            case .firstTask: "first_task"
+            case .firstFocus: "first_focus"
+            }
+        }
+    }
+
+    private enum OnboardingState: String { case active, done }
+
+    private var onboardingState: OnboardingState? {
+        get { defaults.string(forKey: Key.onboarding).flatMap(OnboardingState.init) }
+        set { defaults.set(newValue?.rawValue, forKey: Key.onboarding) }
+    }
+
+    /// Home appeared. Starts onboarding on a fresh install (nothing captured yet); people who
+    /// already have tasks are treated as onboarded and never get these events.
+    func onboardingHomeAppeared(isEmpty: Bool) {
+        guard onboardingState == nil, !Screenshots.isActive else { return }
+        guard isEmpty else { onboardingState = .done; return }
+        onboardingState = .active
+        onboardingStep(.welcome)
+    }
+
+    func onboardingStep(_ step: OnboardingStep) {
+        guard onboardingState == .active, defaults.integer(forKey: Key.onboardingStep) < step.rawValue else { return }
+        defaults.set(step.rawValue, forKey: Key.onboardingStep)
+        log("onboarding_step", ["step": step.rawValue, "step_name": step.name])
+    }
+
+    /// The first step of the first task is done.
+    func onboardingCompleted() {
+        guard onboardingState == .active else { return }
+        onboardingState = .done
+        log("onboarding_completed", ["last_step": defaults.integer(forKey: Key.onboardingStep)])
+    }
+
+    /// The first focus screen was left without doing a step (and without a session still running).
+    func onboardingSkipped() {
+        guard onboardingState == .active else { return }
+        onboardingState = .done
+        log("onboarding_skipped", ["last_step": defaults.integer(forKey: Key.onboardingStep)])
     }
 
     // MARK: Purchases
