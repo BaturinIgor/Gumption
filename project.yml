@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: 46V47ZSX5V
     # All UI copy goes through Localizable.xcstrings; Xcode extracts new strings on build.
@@ -68,6 +68,8 @@ targets:
         FIREBASE_ANALYTICS_COLLECTION_ENABLED: false
         UIBackgroundModes:
           - remote-notification
+          # Focus sounds keep playing with the screen locked, like the timer.
+          - audio
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
