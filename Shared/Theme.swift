@@ -124,6 +124,8 @@ enum Contrast {
 enum AppSettings {
     static let sessionMinutesKey = "settings.sessionMinutes"
     static let breakMinutesKey = "settings.breakMinutes"
+    /// Optional 30-second warm-up before a session starts. Off by default (two taps to focus).
+    static let warmUpKey = "settings.warmUp"
     static let defaultSessionMinutes = 10
     static let defaultBreakMinutes = 5
 }

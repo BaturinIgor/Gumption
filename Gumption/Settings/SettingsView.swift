@@ -7,6 +7,8 @@ struct SettingsView: View {
     @Environment(\.requestReview) private var requestReview
     @AppStorage(AppSettings.sessionMinutesKey) private var sessionMinutes = AppSettings.defaultSessionMinutes
     @AppStorage(AppSettings.breakMinutesKey) private var breakMinutes = AppSettings.defaultBreakMinutes
+    @AppStorage(AppSettings.warmUpKey) private var warmUp = false
+    @AppStorage(Ambience.key) private var ambienceRaw = Ambience.off.rawValue
     @AppStorage(Reminders.enabledKey) private var remindersOn = true
     @AppStorage(Reminders.countKey) private var remindersPerDay = 1
     @AppStorage(Reminders.morningHourKey) private var morningHour = 10
@@ -30,6 +32,10 @@ struct SettingsView: View {
                 Picker("Break length", selection: $breakMinutes) {
                     ForEach([3, 5, 10, 15], id: \.self) { Text("\($0) min").tag($0) }
                 }
+                Picker("Sound while you focus", selection: $ambienceRaw) {
+                    ForEach(Ambience.allCases) { Label($0.title, systemImage: $0.symbol).tag($0.rawValue) }
+                }
+                Toggle("Warm-up before focus", isOn: $warmUp)
             } header: {
                 SectionLabel(text: "Focus")
             }

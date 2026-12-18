@@ -113,6 +113,44 @@ enum Reminders {
     }
 }
 
+/// A soft nudge back to a focus session that was minimized and is still running. One at most,
+/// local, never guilt, and only while the session still has time left.
+enum FocusReturn {
+    static let id = "focus.return"
+    static let delay: TimeInterval = 3 * 60
+
+    /// When to nudge, or nil when the session would end before the nudge anyway.
+    static func fireDate(minimizedAt: Date, sessionEndsAt: Date) -> Date? {
+        let fire = minimizedAt.addingTimeInterval(delay)
+        return fire < sessionEndsAt ? fire : nil
+    }
+
+    @MainActor
+    static func schedule(minimizedAt: Date = .now, sessionEndsAt: Date) async {
+        cancel()
+        guard Reminders.Settings.load().enabled,
+              let fire = fireDate(minimizedAt: minimizedAt, sessionEndsAt: sessionEndsAt) else { return }
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Gumption")
+        content.body = String(localized: "Your step is still here. Come back whenever you're ready.")
+        content.sound = nil
+        content.interruptionLevel = .passive
+        let interval = max(1, fire.timeIntervalSinceNow)
+        try? await center.add(UNNotificationRequest(identifier: id, content: content,
+                                                    trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)))
+        Analytics.shared.log("focus_return_prompt", ["scheduled": true])
+    }
+
+    static func cancel() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        center.removeDeliveredNotifications(withIdentifiers: [id])
+    }
+}
+
 /// Honest pricing (principle 6): a reminder two days before a free trial turns into a charge.
 enum TrialReminder {
     static let id = "trial.ending"

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "ambience-brown.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

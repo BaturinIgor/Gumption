@@ -129,6 +129,7 @@ enum FocusEngine {
             LiveActivity.end()
         }
         Analytics.shared.log("step_done", ["from": "live_activity"])
+        Analytics.shared.onboardingCompleted()
         NotificationCenter.default.post(name: .focusChangedExternally, object: taskID)
     }
 }
