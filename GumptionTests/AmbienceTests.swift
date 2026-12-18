@@ -18,4 +18,11 @@ final class AmbienceTests: XCTestCase {
         defaults.set("rain", forKey: Ambience.key)
         XCTAssertEqual(Ambience.stored(defaults), .rain)
     }
+
+    func testEverySoundHasABackgroundPicture() {
+        for ambience in Ambience.allCases where ambience != .off {
+            XCTAssertNotNil(ambience.backgroundImage, "ambience-\(ambience.rawValue) missing from Assets")
+        }
+        XCTAssertNil(Ambience.off.backgroundImage)
+    }
 }
