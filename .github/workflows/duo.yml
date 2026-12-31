@@ -110,6 +110,7 @@ jobs:
           [ $status -eq 0 ] || tail -40 test.log
           exit $status
       - name: Take screenshots
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p phone-shots
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Gumption.app
@@ -117,13 +118,15 @@ jobs:
             SHOOT_WAIT=6 tools/shoot.sh "$s" en "phone-shots/$s.png" "$UDID" en_US
           done
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: phone-shots
           path: phone-shots
 
   commit:
     needs: [shots, phone]
-    if: github.event_name == 'pull_request'
+    # A failed test must not lose the pictures.
+    if: ${{ !cancelled() && needs.shots.result == 'success' && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -136,6 +139,7 @@ jobs:
           name: duo-shots
           path: duo-shots
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: phone-shots
           path: phone-shots
@@ -144,7 +148,7 @@ jobs:
           BRANCH: ${{ github.head_ref }}
         run: |
           mkdir -p design/duo/screens && cp duo-shots/*.png design/duo/screens/
-          mkdir -p design/duo/phone && cp phone-shots/*.png design/duo/phone/
+          mkdir -p design/duo/phone && { cp phone-shots/*.png design/duo/phone/ || true; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add design/duo
