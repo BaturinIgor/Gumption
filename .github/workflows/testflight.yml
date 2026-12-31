@@ -10,8 +10,17 @@ name: TestFlight
 #   ASC_ISSUER_ID    the issuer ID shown above the keys list
 #   ASC_PRIVATE_KEY  the whole contents of the downloaded AuthKey_XXXX.p8 file
 
+# Run by hand it can also do the App Store steps (tools/appstore/release.py): `status` changes nothing,
+# `prepare` makes the version from tools/appstore/whats-new.json with its newest build, `duo` takes and uploads
+# the iPhone Duo screenshots, `submit` sends the version to App Review.
+
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [upload, status, prepare, duo, submit]
+        default: upload
   push:
     branches: [release/testflight]
 
@@ -24,16 +33,16 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-15
+    if: github.event_name == 'push' || inputs.action == 'upload'
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Use Xcode 26 or later
+      - name: Use Xcode 27.1 or later
+        # The layout for iPhone Duo needs the iOS 27.1 SDK.
         run: |
-          # The App Store accepts only builds made with the iOS 26 SDK or later.
-          X=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_(2[6-9]|[3-9][0-9])[0-9.]*\.app$' | sort -V | tail -1)
-          [ -n "$X" ] || { ls -d /Applications/Xcode*.app; echo "::error::No Xcode 26 or later on this runner"; exit 1; }
-          sudo xcode-select -s "$X"
+          set -euo pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.[1-9]*.app | sort -V | tail -1)"
           xcodebuild -version
 
       - name: Check secrets
@@ -119,3 +128,64 @@ jobs:
       - name: Remove API key
         if: always()
         run: rm -rf "$RUNNER_TEMP/asc"
+
+  duo-shots:
+    if: inputs.action == 'duo'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Use Xcode 27.1 or later
+        # The layout for iPhone Duo needs the iOS 27.1 SDK.
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.[1-9]*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Build for the simulator
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          set -o pipefail
+          xcodebuild build -project Gumption.xcodeproj -scheme Gumption -configuration Debug \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- \
+            | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || (tail -100 build.log; exit 1)
+      - name: Boot iPhone Duo
+        uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
+      - name: Screenshots in every language
+        run: tools/duo_store_shots.sh build/Build/Products/Debug-iphonesimulator/Gumption.app "$RUNNER_TEMP/duo"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duo-store
+          path: ${{ runner.temp }}/duo
+
+  app-store:
+    needs: duo-shots
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.action != 'upload' && needs.duo-shots.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: inputs.action == 'duo'
+        with:
+          name: duo-store
+          path: duo
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          pip install --quiet pyjwt cryptography requests pillow
+          # App Store Connect refuses pictures with an alpha channel.
+          [ -d duo ] && python3 -c "
+          import pathlib
+          from PIL import Image
+          for f in pathlib.Path('duo').rglob('*.png'):
+              Image.open(f).convert('RGB').save(f)"
+          python3 tools/appstore/release.py "$ACTION" duo

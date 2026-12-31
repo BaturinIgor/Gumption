@@ -1,5 +1,5 @@
 // Composes an App Store screenshot: headline + subtitle on a brand background, the app screen below.
-// Usage: swift compose.swift <in.png> <out.png> <title> <subtitle> <theme: indigo|night|warm>
+// Usage: swift compose.swift <in.png> <out.png> <title> <subtitle> <theme: indigo|night|warm> [phone|duo-inner|duo-outer]
 import AppKit
 import CoreGraphics
 import CoreText
@@ -11,7 +11,25 @@ let args = CommandLine.arguments
 guard args.count >= 6 else { print("usage: compose in out title subtitle theme"); exit(1) }
 let (inPath, outPath, title, subtitle, theme) = (args[1], args[2], args[3], args[4], args[5])
 
-let W = 1320, H = 2868
+/// Canvas, where the text starts, title size and where the app screen goes, per App Store screenshot size.
+struct Canvas {
+    var width, height: Int
+    var textTop, titleSize, minTitleSize, subtitleSize, titleLines: CGFloat
+    var screenWidth, screenTop, radius: CGFloat
+}
+let canvas: Canvas
+switch args.count > 6 ? args[6] : "phone" {
+case "duo-inner":
+    canvas = Canvas(width: 2853, height: 2007, textTop: 110, titleSize: 116, minTitleSize: 72, subtitleSize: 56, titleLines: 1,
+                    screenWidth: 2160, screenTop: 430, radius: 90)
+case "duo-outer":
+    canvas = Canvas(width: 1398, height: 2034, textTop: 100, titleSize: 100, minTitleSize: 60, subtitleSize: 48, titleLines: 2,
+                    screenWidth: 1020, screenTop: 560, radius: 90)
+default:
+    canvas = Canvas(width: 1320, height: 2868, textTop: 170, titleSize: 104, minTitleSize: 64, subtitleSize: 54, titleLines: 2,
+                    screenWidth: 1040, screenTop: 760, radius: 120)
+}
+let W = canvas.width, H = canvas.height
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -67,33 +85,33 @@ func draw(_ text: String, font: CTFont, color: CGColor, rect: CGRect, lineSpacin
     return fit.height
 }
 
-// Shrink the title until it fits in 2 lines.
-var titleSize: CGFloat = 104
+// Shrink the title until it fits.
+var titleSize = canvas.titleSize
 let textWidth = CGFloat(W) - 160
 var titleFont = roundedFont(titleSize, .heavy)
-while titleSize > 64 {
+while titleSize > canvas.minTitleSize {
     titleFont = roundedFont(titleSize, .heavy)
     let attr = NSAttributedString(string: title, attributes: [.font: titleFont])
     let setter = CTFramesetterCreateWithAttributedString(attr)
     let size = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil,
                                                             CGSize(width: textWidth, height: .greatestFiniteMagnitude), nil)
-    if size.height <= titleSize * 2.5 { break }
+    if size.height <= titleSize * (canvas.titleLines + 0.5) { break }
     titleSize -= 6
 }
-let top = CGFloat(H) - 170
+let top = CGFloat(H) - canvas.textTop
 let titleHeight = draw(title, font: titleFont, color: titleColor,
                        rect: CGRect(x: 80, y: 0, width: textWidth, height: top), lineSpacing: 0)
-_ = draw(subtitle, font: roundedFont(54, .semibold), color: subColor,
+_ = draw(subtitle, font: roundedFont(canvas.subtitleSize, .semibold), color: subColor,
          rect: CGRect(x: 100, y: 0, width: CGFloat(W) - 200, height: top - titleHeight - 34), lineSpacing: 6)
 
 // The app screen, rounded like the device, bleeding off the bottom.
 guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: inPath) as CFURL, nil),
       let shot = CGImageSourceCreateImageAtIndex(src, 0, nil) else { print("cannot read", inPath); exit(1) }
-let phoneWidth: CGFloat = 1040
+let phoneWidth = canvas.screenWidth
 let phoneHeight = phoneWidth * CGFloat(shot.height) / CGFloat(shot.width)
-let phoneTop: CGFloat = CGFloat(H) - 760
+let phoneTop = CGFloat(H) - canvas.screenTop
 let phoneRect = CGRect(x: (CGFloat(W) - phoneWidth) / 2, y: phoneTop - phoneHeight, width: phoneWidth, height: phoneHeight)
-let radius: CGFloat = 120
+let radius = canvas.radius
 let bezel: CGFloat = 22
 let bezelRect = phoneRect.insetBy(dx: -bezel, dy: -bezel)
 
