@@ -19,8 +19,11 @@ on:
     inputs:
       action:
         type: choice
-        options: [upload, status, prepare, duo, submit]
+        options: [upload, status, prepare, duo, sheet, submit]
         default: upload
+      run:
+        description: 'sheet: the run whose Duo screenshots to put on contact sheets in design/duo/sheets'
+        type: string
   push:
     branches: [release/testflight]
 
@@ -164,7 +167,7 @@ jobs:
 
   app-store:
     needs: duo-shots
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.action != 'upload' && needs.duo-shots.result != 'failure' }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.action != 'upload' && inputs.action != 'sheet' && needs.duo-shots.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -189,3 +192,31 @@ jobs:
           for f in pathlib.Path('duo').rglob('*.png'):
               Image.open(f).convert('RGB').save(f)"
           python3 tools/appstore/release.py "$ACTION" duo
+
+  sheet:
+    if: inputs.action == 'sheet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: duo-store
+          path: duo
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          pip install --quiet pillow
+          python3 tools/duo_sheet.py duo design/duo/sheets
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/duo/sheets
+          git diff --cached --quiet && exit 0
+          git commit -m "iPhone Duo store screenshots: contact sheets [skip ci]"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
