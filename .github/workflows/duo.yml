@@ -57,6 +57,21 @@ jobs:
       - name: Boot iPhone Duo
         uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
 
+      # Temporary: the focus screen didn't open in the first pictures.
+      - name: Look at the focus screen
+        run: |
+          xcrun simctl install "$HINGE_DEVICE" build/Build/Products/Debug-iphonesimulator/Gumption.app
+          (xcrun simctl launch --console-pty "$HINGE_DEVICE" app.gumption.Gumption -Screenshots focus > console.log 2>&1 &)
+          sleep 9
+          PID=$(pgrep -f 'Gumption.app/Gumption' | tail -1); echo "pid $PID"
+          ps -o pid,%cpu,time,command -p "$PID" || echo "the app is not running"
+          sample "$PID" 2 -file sample.txt > /dev/null 2>&1 || true
+          grep -vi firebase console.log | tail -40
+          sed -n '/Call graph/,/Thread_.*[^M]*$/p' sample.txt | head -5
+          grep -n 'Gumption' sample.txt | head -60
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gumption || true
+          for f in ~/Library/Logs/DiagnosticReports/Gumption*.ips; do [ -f "$f" ] && head -c 9000 "$f"; done || true
+
       - name: Take screenshots
         run: tools/duo_shots.sh build/Build/Products/Debug-iphonesimulator/Gumption.app app.gumption.Gumption "$GITHUB_WORKSPACE/duo-shots" design/duo/list.txt detail
 
