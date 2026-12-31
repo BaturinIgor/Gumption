@@ -113,6 +113,10 @@ enum Reminders {
     }
 }
 
+/// Removing notifications waits for the system's answer. On the main thread a slow answer froze the app
+/// just as the focus screen opened, so it happens here, one at a time and in order.
+private let notificationQueue = DispatchQueue(label: "app.gumption.notifications", qos: .userInitiated)
+
 /// A soft nudge back to a focus session that was minimized and is still running. One at most,
 /// local, never guilt, and only while the session still has time left.
 enum FocusReturn {
@@ -127,7 +131,10 @@ enum FocusReturn {
 
     @MainActor
     static func schedule(minimizedAt: Date = .now, sessionEndsAt: Date) async {
-        cancel()
+        await withCheckedContinuation { done in
+            cancel()
+            notificationQueue.async { done.resume() }
+        }
         guard Reminders.Settings.load().enabled,
               let fire = fireDate(minimizedAt: minimizedAt, sessionEndsAt: sessionEndsAt) else { return }
         let center = UNUserNotificationCenter.current()
@@ -145,9 +152,11 @@ enum FocusReturn {
     }
 
     static func cancel() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        center.removeDeliveredNotifications(withIdentifiers: [id])
+        notificationQueue.async {
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            center.removeDeliveredNotifications(withIdentifiers: [id])
+        }
     }
 }
 
@@ -162,15 +171,17 @@ enum TrialReminder {
     }
 
     static func sync(isTrial: Bool, endsAt: Date?) {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        guard isTrial, let endsAt, let fire = fireDate(endsAt: endsAt) else { return }
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Your free week ends in 2 days")
-        content.body = String(localized: "If Plus isn't for you, cancel in Settings → Apple ID → Subscriptions. No hard feelings, your data stays.")
-        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
-        center.add(UNNotificationRequest(identifier: id, content: content,
-                                         trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+        notificationQueue.async {
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            guard isTrial, let endsAt, let fire = fireDate(endsAt: endsAt) else { return }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Your free week ends in 2 days")
+            content.body = String(localized: "If Plus isn't for you, cancel in Settings → Apple ID → Subscriptions. No hard feelings, your data stays.")
+            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            center.add(UNNotificationRequest(identifier: id, content: content,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+        }
     }
 
     /// Whether the in-app banner should show (also covers people who declined notifications).

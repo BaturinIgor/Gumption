@@ -82,12 +82,11 @@ enum Persistence {
     /// Removes tasks soft-deleted more than 30 days ago (D7).
     static func purgeExpired(_ context: ModelContext, now: Date = .now) throws {
         let cutoff = now.addingTimeInterval(-softDeleteRetention)
-        let expired = try context.fetch(FetchDescriptor<TaskItem>(
-            predicate: #Predicate { task in
-                task.deletedAt != nil && task.deletedAt! < cutoff
-            }
-        ))
-        for task in expired { context.delete(task) }
+        // The date is compared here: SwiftData refuses a predicate that unwraps `deletedAt`.
+        let deleted = try context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.deletedAt != nil }))
+        for task in deleted {
+            if let deletedAt = task.deletedAt, deletedAt < cutoff { context.delete(task) }
+        }
         try context.save()
     }
 }

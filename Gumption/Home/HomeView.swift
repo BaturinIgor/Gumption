@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(HomeQueries.open) private var tasks: [TaskItem]
     @Query(HomeQueries.parked) private var parked: [TaskItem]
 
@@ -14,6 +15,14 @@ struct HomeView: View {
     @State private var focusMinutes: Int?
     @State private var focusStuck = false
     @State private var path: [HomeDestination] = []
+    /// Started from the task's own page, not from the list.
+    @State private var focusFromDetail = false
+    @State private var breakdownTask: TaskItem?
+    /// The task shown on the right of a wide screen until another one is opened. Held, so that editing
+    /// its energy doesn't swap it for another task mid-edit.
+    @State private var suggested: TaskItem?
+    /// Half-typed steps by task. Kept here because the task page is rebuilt when the phone folds.
+    @State private var stepDrafts: [UUID: String] = [:]
     @State private var lastRemoved: (task: TaskItem, parked: Bool)?
     @State private var showPick = false
     @State private var paywall: PaywallTrigger?
@@ -25,132 +34,190 @@ struct HomeView: View {
     @State private var router = AppRouter.shared
 
     var body: some View {
-        NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if SaveStatus.shared.failed {
-                        Label("Couldn't save just now. Gumption keeps trying, nothing is lost.", systemImage: "arrow.clockwise.icloud")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.praiseInk)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.praiseSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    if TrialReminder.showBanner(isTrial: store.activeIsTrial && store.willRenew, endsAt: store.activeExpiration) {
-                        TrialBanner(endsAt: store.activeExpiration ?? .now)
-                    }
-
-                    Text(verbatim: "gumption")
-                        .font(.system(.headline, design: .rounded, weight: .heavy))
-                        .foregroundStyle(Palette.accent)
-                        .accessibilityHidden(true)
-                        .padding(.bottom, -10)
-
-                    Text(tasks.isEmpty ? "What's one thing you've been putting off?" : "What's one thing?")
-                        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if tasks.isEmpty { BuddyPair().scaleEffect(0.85, anchor: .bottomLeading).frame(height: 124, alignment: .bottomLeading) }
-
-                    captureField
-
-                    if typeSize.isAccessibilitySize && !tasks.isEmpty { bottomBar.padding(.horizontal, -20) }
-
-                    if tasks.isEmpty {
-                        starterIdeas
-                    } else {
-                        taskList
-                    }
-
-                    if !parked.isEmpty {
-                        NavigationLink { LaterView() } label: {
-                            HStack {
-                                Label("Later", systemImage: "tray")
-                                Spacer()
-                                Text("\(parked.count)").foregroundStyle(Palette.muted)
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                            }
-                            .padding(16)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(20)
-                .padding(.bottom, 100)
+        FoldSplit(path: $path) { wide in
+            home(wide: wide)
+        } detail: { destination in
+            page(destination)
+        } fallback: {
+            if let task = suggestion {
+                page(.detail(task))
+                    .id(task.id)
+                    .onAppear { suggested = task }
+            } else {
+                BuddyPair()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Palette.background.ignoresSafeArea())
+                    .accessibilityHidden(true)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { if !tasks.isEmpty && !typeSize.isAccessibilitySize { bottomBar } }
-            .background(Palette.background.ignoresSafeArea())
-            .foregroundStyle(Palette.ink)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink(value: HomeDestination.week) { Image(systemName: "chart.bar.xaxis") }
-                        .accessibilityLabel("Your week")
-                    NavigationLink(value: HomeDestination.settings) { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
+        }
+        .fullScreenCover(item: $focusTask) { task in
+            FocusView(task: task, minutes: focusMinutes, openStuck: focusStuck)
+        }
+        .onChange(of: focusTask == nil) { _, closed in
+            guard closed else { return }
+            focusMinutes = nil
+            focusStuck = false
+            suggested = nil
+            // On a wide screen the list is in view: a finished task leaves both sides.
+            if sizeClass == .regular { path.removeAll { if case .detail(let task) = $0 { task.completedAt != nil } else { false } } }
+            guard !focusFromDetail else { focusFromDetail = false; return }
+            if UserDefaults.standard.bool(forKey: ReviewPrompt.plusIntroPendingKey) {
+                UserDefaults.standard.set(false, forKey: ReviewPrompt.plusIntroPendingKey)
+                Task {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    paywall = .intro
                 }
             }
-            .fullScreenCover(item: $focusTask) { task in
-                FocusView(task: task, minutes: focusMinutes, openStuck: focusStuck)
+        }
+        .sheet(isPresented: $showPick) {
+            PickSheet(tasks: tasks) { task in
+                showPick = false
+                focusTask = task
             }
-            .onChange(of: focusTask == nil) { _, closed in
-                guard closed else { return }
-                focusMinutes = nil
-                focusStuck = false
-                if UserDefaults.standard.bool(forKey: ReviewPrompt.plusIntroPendingKey) {
-                    UserDefaults.standard.set(false, forKey: ReviewPrompt.plusIntroPendingKey)
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(700))
-                        paywall = .intro
-                    }
-                }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $paywall) { PaywallView(trigger: $0) }
+        .sheet(isPresented: $showWelcomeBack) {
+            WelcomeBackView(tasks: tasks, parked: welcomeParked, onBringBack: {
+                for task in welcomeParked { TaskActions.unpark(task, in: context) }
+                Analytics.shared.log("welcome_back_unparked", ["count": welcomeParked.count])
+                welcomeParked = []
+            }) { task in
+                showWelcomeBack = false
+                focusMinutes = WelcomeBack.offeredMinutes
+                focusTask = task
             }
-            .navigationDestination(for: HomeDestination.self) { destination in
-                switch destination {
-                case .detail(let task): TaskDetailView(task: task)
-                case .week: WeekView()
-                case .settings: SettingsView()
-                }
+            .presentationDetents([.large])
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { checkWelcomeBack() }
+            if phase == .background { UserDefaults.standard.set(Date(), forKey: WelcomeBack.lastActiveKey) }
+        }
+        .onChange(of: router.pending) { _, _ in handleRoute() }
+        .task { if Screenshots.isActive { await ScreenshotData.route(context) } }
+        .sheet(item: $breakdownTask) { task in
+            BreakdownSheet(title: task.title) { steps in
+                TaskActions.addSteps(steps, to: task, in: context)
             }
-            .sheet(isPresented: $showPick) {
-                PickSheet(tasks: tasks) { task in
-                    showPick = false
-                    focusTask = task
-                }
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-            }
-            .sheet(item: $paywall) { PaywallView(trigger: $0) }
-            .sheet(isPresented: $showWelcomeBack) {
-                WelcomeBackView(tasks: tasks, parked: welcomeParked, onBringBack: {
-                    for task in welcomeParked { TaskActions.unpark(task, in: context) }
-                    Analytics.shared.log("welcome_back_unparked", ["count": welcomeParked.count])
-                    welcomeParked = []
-                }) { task in
-                    showWelcomeBack = false
-                    focusMinutes = WelcomeBack.offeredMinutes
-                    focusTask = task
-                }
-                .presentationDetents([.large])
-            }
-            .animation(reduceMotion ? nil : .snappy, value: lastRemoved?.task.id)
-            .animation(reduceMotion ? nil : .snappy, value: tasks.count)
-            .onAppear(perform: checkWelcomeBack)
-            .onAppear {
-                let hasSessions = ((try? context.fetchCount(FetchDescriptor<FocusSession>())) ?? 0) > 0
-                Analytics.shared.onboardingHomeAppeared(isEmpty: tasks.isEmpty && parked.isEmpty && !hasSessions)
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { checkWelcomeBack() }
-                if phase == .background { UserDefaults.standard.set(Date(), forKey: WelcomeBack.lastActiveKey) }
-            }
-            .onChange(of: router.pending) { _, _ in handleRoute() }
-            .onAppear(perform: handleRoute)
-            .task { if Screenshots.isActive { await ScreenshotData.route(context) } }
-            .analyticsScreen("home")
+            .presentationDetents([.large])
         }
         .tint(Palette.accent)
+    }
+
+    private func home(wide: Bool) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if SaveStatus.shared.failed {
+                    Label("Couldn't save just now. Gumption keeps trying, nothing is lost.", systemImage: "arrow.clockwise.icloud")
+                        .font(.footnote)
+                        .foregroundStyle(Palette.praiseInk)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.praiseSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                if TrialReminder.showBanner(isTrial: store.activeIsTrial && store.willRenew, endsAt: store.activeExpiration) {
+                    TrialBanner(endsAt: store.activeExpiration ?? .now)
+                }
+
+                Text(verbatim: "gumption")
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
+                    .padding(.bottom, -10)
+
+                Text(tasks.isEmpty ? "What's one thing you've been putting off?" : "What's one thing?")
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if tasks.isEmpty && !wide { BuddyPair().scaleEffect(0.85, anchor: .bottomLeading).frame(height: 124, alignment: .bottomLeading) }
+
+                captureField
+
+                if typeSize.isAccessibilitySize && !tasks.isEmpty { bottomBar.padding(.horizontal, -20) }
+
+                if tasks.isEmpty {
+                    starterIdeas
+                } else {
+                    taskList(wide: wide)
+                }
+
+                if !parked.isEmpty {
+                    OpenLink(value: HomeDestination.later, open: openOnRight(wide)) {
+                        HStack {
+                            Label("Later", systemImage: "tray")
+                            Spacer()
+                            Text("\(parked.count)").foregroundStyle(Palette.muted)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                        }
+                        .padding(16)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(20)
+            .padding(.bottom, 100)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom) { if !tasks.isEmpty && !typeSize.isAccessibilitySize { bottomBar } }
+        .background(Palette.background.ignoresSafeArea())
+        .foregroundStyle(Palette.ink)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                OpenLink(value: HomeDestination.week, open: openOnRight(wide)) { Image(systemName: "chart.bar.xaxis") }
+                    .accessibilityLabel("Your week")
+                OpenLink(value: HomeDestination.settings, open: openOnRight(wide)) { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Settings")
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: lastRemoved?.task.id)
+        .animation(reduceMotion ? nil : .snappy, value: tasks.count)
+        .onAppear(perform: checkWelcomeBack)
+        .onAppear {
+            let hasSessions = ((try? context.fetchCount(FetchDescriptor<FocusSession>())) ?? 0) > 0
+            Analytics.shared.onboardingHomeAppeared(isEmpty: tasks.isEmpty && parked.isEmpty && !hasSessions)
+        }
+        .onAppear(perform: handleRoute)
+        .analyticsScreen("home")
+    }
+
+    @ViewBuilder private func page(_ destination: HomeDestination) -> some View {
+        switch destination {
+        case .detail(let task):
+            TaskDetailView(task: task,
+                           newStep: Binding(get: { stepDrafts[task.id] ?? "" }, set: { stepDrafts[task.id] = $0 }),
+                           onStart: {
+                               focusFromDetail = true
+                               focusTask = task
+                           },
+                           onBreakDown: { breakdownTask = task },
+                           onRemoved: { closePage(of: task) })
+        case .week: WeekView()
+        case .settings: SettingsView()
+        case .later: LaterView()
+        }
+    }
+
+    // MARK: Wide screen
+
+    private var suggestion: TaskItem? {
+        if let suggested, tasks.contains(where: { $0.id == suggested.id }) { return suggested }
+        return hero
+    }
+
+    private func openOnRight(_ wide: Bool) -> ((HomeDestination) -> Void)? {
+        wide ? { path = [$0] } : nil
+    }
+
+    /// Whether the task is the one on the right, so its row can show it.
+    private func isShown(_ task: TaskItem, wide: Bool) -> Bool {
+        guard wide else { return false }
+        return path.isEmpty ? suggestion?.id == task.id : path.last == .detail(task)
+    }
+
+    private func closePage(of task: TaskItem) {
+        path.removeAll { $0 == .detail(task) }
     }
 
     // MARK: Capture
@@ -247,10 +314,10 @@ struct HomeView: View {
 
     // MARK: List
 
-    private var taskList: some View {
+    private func taskList(wide: Bool) -> some View {
         VStack(spacing: 10) {
             if let hero {
-                HeroCard(task: hero, onStart: { start(hero) })
+                HeroCard(task: hero, open: openOnRight(wide), isShown: isShown(hero, wide: wide), onStart: { start(hero) })
                     .contextMenu {
                         Button("Move to Later", systemImage: "tray") { remove(hero, park: true) }
                         Button("Remove", systemImage: "archivebox") { remove(hero, park: false) }
@@ -258,7 +325,7 @@ struct HomeView: View {
                     .padding(.bottom, 6)
             }
             ForEach(tasks.filter { $0.id != hero?.id }) { task in
-                TaskRow(task: task, onStart: { start(task) })
+                TaskRow(task: task, open: openOnRight(wide), isShown: isShown(task, wide: wide), onStart: { start(task) })
                     .contextMenu {
                         Button("Start", systemImage: "play.fill") { start(task) }
                         Button("Move to Later", systemImage: "tray") { remove(task, park: true) }
@@ -315,6 +382,7 @@ struct HomeView: View {
         if park { TaskActions.park(task, in: context) } else { TaskActions.softDelete(task, in: context) }
         Analytics.shared.log(park ? "task_parked" : "task_removed")
         lastRemoved = (task, park)
+        closePage(of: task)
         Task {
             try? await Task.sleep(for: .seconds(5))
             if lastRemoved?.task === task { lastRemoved = nil }
@@ -378,6 +446,7 @@ enum HomeDestination: Hashable {
     case detail(TaskItem)
     case week
     case settings
+    case later
 }
 
 enum HomeQueries {
@@ -403,12 +472,14 @@ extension PaywallTrigger: Identifiable {
 /// The one task the screen is about: what, the first tiny step, how long, and one big button.
 struct HeroCard: View {
     let task: TaskItem
+    var open: ((HomeDestination) -> Void)?
+    var isShown = false
     let onStart: () -> Void
     @ScaledMetric(relativeTo: .title) private var buddy: CGFloat = 64
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            NavigationLink(value: HomeDestination.detail(task)) {
+            OpenLink(value: HomeDestination.detail(task), open: open) {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Let's do").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accentInk)
@@ -442,16 +513,20 @@ struct HeroCard: View {
         }
         .padding(20)
         .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay { if isShown { RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Palette.accent, lineWidth: 2) } }
+        .accessibilityAddTraits(isShown ? .isSelected : [])
     }
 }
 
 struct TaskRow: View {
     let task: TaskItem
+    var open: ((HomeDestination) -> Void)?
+    var isShown = false
     let onStart: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            NavigationLink(value: HomeDestination.detail(task)) {
+            OpenLink(value: HomeDestination.detail(task), open: open) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title)
                         .font(.body.weight(.semibold))
@@ -481,6 +556,8 @@ struct TaskRow: View {
         }
         .padding(.leading, 16).padding(.trailing, 10).padding(.vertical, 10)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay { if isShown { RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Palette.accent, lineWidth: 2) } }
+        .accessibilityAddTraits(isShown ? .isSelected : [])
     }
 }
 

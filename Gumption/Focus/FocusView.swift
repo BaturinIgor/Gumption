@@ -160,39 +160,43 @@ struct FocusView: View {
             .foregroundStyle(Palette.focusText)
 
             ScrollView {
-            VStack(spacing: 22) {
-            Text(stepLabel)
-                .font(.subheadline)
-                .foregroundStyle(Palette.focusMuted)
-                .multilineTextAlignment(.center)
-            Text(currentText)
-                .font(.system(.title, design: .rounded, weight: .heavy))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Palette.focusText)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-
-            if let session {
-                let timer = FocusTimer(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds)
-                RingTimer(timer: timer, caption: String(localized: "of \(session.plannedSeconds / 60) min"))
-                    .task(id: "\(session.id)-\(session.plannedSeconds)") { await buddyLoop(timer: timer) }
-                if timerFinished(timer) {
-                    Button {
-                        extend(by: 5)
-                    } label: {
-                        Label("5 more minutes", systemImage: "plus")
-                            .font(.callout.weight(.semibold))
-                            .padding(.horizontal, 16).frame(height: 40)
-                            .background(Palette.focusSurface, in: Capsule())
+                FocusLayout {
+                    VStack(spacing: 22) {
+                        Text(stepLabel)
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.focusMuted)
+                            .multilineTextAlignment(.center)
+                        Text(currentText)
+                            .font(.system(.title, design: .rounded, weight: .heavy))
+                            .multilineTextAlignment(.center)
                             .foregroundStyle(Palette.focusText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .contentTransition(.opacity)
                     }
+                    .frame(maxWidth: .infinity)
+
+                    VStack(spacing: 22) {
+                        if let session {
+                            let timer = FocusTimer(startedAt: session.startedAt, plannedSeconds: session.plannedSeconds)
+                            RingTimer(timer: timer, caption: String(localized: "of \(session.plannedSeconds / 60) min"))
+                                .task(id: "\(session.id)-\(session.plannedSeconds)") { await buddyLoop(timer: timer) }
+                            if timerFinished(timer) {
+                                Button {
+                                    extend(by: 5)
+                                } label: {
+                                    Label("5 more minutes", systemImage: "plus")
+                                        .font(.callout.weight(.semibold))
+                                        .padding(.horizontal, 16).frame(height: 40)
+                                        .background(Palette.focusSurface, in: Capsule())
+                                        .foregroundStyle(Palette.focusText)
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+
+                    BuddyBubble(text: buddyLine ?? BuddyLines.pick(.greeting, seed: buddySeed), personal: buddyAI)
                 }
-            }
-
-            BuddyBubble(text: buddyLine ?? BuddyLines.pick(.greeting, seed: buddySeed), personal: buddyAI)
-
-            }
-            .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
             .defaultScrollAnchor(.center)
@@ -207,6 +211,7 @@ struct FocusView: View {
                 Button("Done", action: markDone)
                     .buttonStyle(PrimaryButtonStyle(tint: Palette.focusRing, foreground: Palette.onFocusRing))
             }
+            .readableColumn()
             .disabled(splitting || breakingDown)
             .overlay { if splitting { ProgressView().tint(Palette.focusText) } }
         }
@@ -564,6 +569,7 @@ struct StepDoneView: View {
             Button("Stop for today, that's fine", action: onStop)
                 .font(.callout.weight(.semibold)).frame(minHeight: 44).foregroundStyle(Palette.accent)
         }
+        .readableColumn()
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.background.ignoresSafeArea())
@@ -748,6 +754,7 @@ struct BreakView: View {
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Palette.focusRing)
         }
+        .readableColumn()
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.focusBackground.ignoresSafeArea())
@@ -788,6 +795,7 @@ struct TaskCompleteView: View {
             Button("I'm done for now", action: onDone)
                 .buttonStyle(PrimaryButtonStyle())
         }
+        .readableColumn()
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.background.ignoresSafeArea())
@@ -884,6 +892,7 @@ struct WarmUpView: View {
             Button("Skip, start now", action: onSkip)
                 .font(.callout.weight(.semibold)).frame(minHeight: 44).foregroundStyle(Palette.focusMuted)
         }
+        .readableColumn()
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.focusBackground.ignoresSafeArea())
