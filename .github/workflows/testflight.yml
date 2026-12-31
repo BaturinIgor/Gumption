@@ -24,6 +24,9 @@ on:
       run:
         description: 'sheet: the run whose Duo screenshots to put on contact sheets in design/duo/sheets'
         type: string
+      langs:
+        description: 'duo: only these languages, like "fi ja" (empty: all)'
+        type: string
   push:
     branches: [release/testflight]
 
