@@ -159,7 +159,10 @@ jobs:
       - name: Boot iPhone Duo
         uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
       - name: Screenshots in every language
-        run: tools/duo_store_shots.sh build/Build/Products/Debug-iphonesimulator/Gumption.app "$RUNNER_TEMP/duo"
+        env:
+          LANGS: ${{ inputs.langs }}
+        # Unquoted on purpose: one argument per language.
+        run: tools/duo_store_shots.sh build/Build/Products/Debug-iphonesimulator/Gumption.app "$RUNNER_TEMP/duo" $LANGS
       - uses: actions/upload-artifact@v4
         with:
           name: duo-store

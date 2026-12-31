@@ -107,6 +107,9 @@ def duo(asc, app_id):
     for loc in asc.all(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations"):
         name = loc["attributes"]["locale"]
         files = sorted((shots / SHOT_LANG.get(name, "-")).glob("[0-9]-*.png"))
+        if not files:
+            print(f"• {name}: no new pictures, left as is")
+            continue
         if len(files) != 6:
             sys.exit(f"{name}: {len(files)} pictures instead of 6")
         sets = asc.all(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")

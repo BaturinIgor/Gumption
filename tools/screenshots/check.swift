@@ -19,6 +19,8 @@ let variance = values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(va
 if variance < 0.002 { print("blank"); exit(1) }
 // Focus and stuck sit on the dark focus screen; the top of the screen must be dark.
 let top = lum(w / 2, h / 8)
+// Still sliding in: a light strip of the home screen shows above it.
+if ["focus", "stuck"].contains(scene), lum(w / 2, 4) > 0.3 { print("still opening"); exit(1) }
 switch scene {
 case "focus": if top > 0.3 { print("not focus"); exit(1) }
 case "stuck":
