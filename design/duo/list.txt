@@ -1,0 +1,12 @@
+# Picture name, then launch arguments (ScreenshotData.route).
+home -Screenshots home
+first -Screenshots first
+detail -Screenshots detail
+breakdown -Screenshots breakdown
+focus -Screenshots focus
+stuck -Screenshots stuck
+stepdone -Screenshots stepdone
+pick -Screenshots pick
+week -Screenshots week
+settings -Screenshots settings
+paywall -Screenshots paywall
