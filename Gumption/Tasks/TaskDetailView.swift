@@ -3,12 +3,13 @@ import SwiftUI
 
 struct TaskDetailView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Bindable var task: TaskItem
 
-    @State private var newStep = ""
-    @State private var focusing = false
-    @State private var showBreakdown = Screenshots.scene == "breakdown"
+    // The page is rebuilt when an iPhone Duo folds, so typing and anything it opens belong to the parent.
+    @Binding var newStep: String
+    let onStart: () -> Void
+    let onBreakDown: () -> Void
+    let onRemoved: () -> Void
 
     private let energyLabels = [String(localized: "Low"), String(localized: "Some"), String(localized: "Lots")]
 
@@ -44,7 +45,7 @@ struct TaskDetailView: View {
 
             Section {
                 if task.orderedSteps.isEmpty {
-                    Button { showBreakdown = true } label: {
+                    Button(action: onBreakDown) {
                         Label("Break it down into tiny steps", systemImage: "wand.and.stars")
                             .font(.body.weight(.semibold))
                     }
@@ -71,7 +72,7 @@ struct TaskDetailView: View {
                     SectionLabel(text: "Steps")
                     Spacer()
                     if !task.orderedSteps.isEmpty {
-                        Button { showBreakdown = true } label: {
+                        Button(action: onBreakDown) {
                             // Where AI can't run, the steps are ready-made: never label them as AI.
                             Label(Assistant.shared.status.canSellPlus ? "Add AI steps" : "Break it down", systemImage: "wand.and.stars")
                                 .font(.footnote.weight(.semibold))
@@ -83,7 +84,7 @@ struct TaskDetailView: View {
             Section {
                 Button("Remove task (you can restore it for 30 days)") {
                     TaskActions.softDelete(task, in: context)
-                    dismiss()
+                    onRemoved()
                 }
                 .foregroundStyle(Palette.muted)
                 .font(.footnote)
@@ -96,7 +97,7 @@ struct TaskDetailView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.background)
         .safeAreaInset(edge: .bottom) {
-            Button(startLabel) { focusing = true }
+            Button(startLabel, action: onStart)
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
@@ -104,15 +105,7 @@ struct TaskDetailView: View {
         }
         .toolbar { EditButton() }
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $focusing) {
-            FocusView(task: task)
-        }
-        .sheet(isPresented: $showBreakdown) {
-            BreakdownSheet(title: task.title) { steps in
-                TaskActions.addSteps(steps, to: task, in: context)
-            }
-            .presentationDetents([.large])
-        }
+        .onAppear { if Screenshots.scene == "breakdown" { onBreakDown() } }
         .analyticsScreen("task_detail")
     }
 
