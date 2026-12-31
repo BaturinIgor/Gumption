@@ -58,23 +58,6 @@ jobs:
         uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
 
       # Temporary: the focus screen didn't open in the first pictures.
-      - name: Look at the focus screen
-        run: |
-          xcrun simctl install "$HINGE_DEVICE" build/Build/Products/Debug-iphonesimulator/Gumption.app
-          # Once to warm up: the first launch on a fresh simulator can take minutes.
-          xcrun simctl launch "$HINGE_DEVICE" app.gumption.Gumption -Screenshots home; sleep 10
-          OUT=$(xcrun simctl launch --terminate-running-process --stdout="$PWD/console.log" --stderr="$PWD/console.log" "$HINGE_DEVICE" app.gumption.Gumption -Screenshots focus)
-          PID="${OUT##*: }"; echo "pid $PID"; sleep 10
-          ps -o pid,%cpu,time,command -p "$PID" || echo "the app is not running"
-          sample "$PID" 2 -file sample.txt > /dev/null 2>&1 || true
-          xcrun simctl spawn "$HINGE_DEVICE" log show --last 30s --style compact --predicate 'process == "Gumption" AND messageType >= 16' | cut -c1-300 | tail -40
-          touch console.log
-          grep -vi firebase console.log | tail -40
-          sed -n '/Call graph/,$p' sample.txt | head -90 | cut -c1-220 || true
-          grep -n 'in Gumption' sample.txt | head -60 | cut -c1-250 || true
-          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gumption || true
-          for f in ~/Library/Logs/DiagnosticReports/Gumption*.ips; do [ -f "$f" ] && head -c 9000 "$f"; done || true
-
       - name: Take screenshots
         run: tools/duo_shots.sh build/Build/Products/Debug-iphonesimulator/Gumption.app app.gumption.Gumption "$GITHUB_WORKSPACE/duo-shots" design/duo/list.txt detail
 
